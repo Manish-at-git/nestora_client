@@ -2,6 +2,7 @@ export interface StaffMember {
   id: string;
   association_id: string;
   association_name: string;
+  vendor_id?: string | null;
   staff_code: string;
   first_name: string;
   last_name: string;
@@ -36,6 +37,7 @@ export interface StaffMember {
 
 export interface StaffPayload {
   association_id: string;
+  vendor_id?: string | null;
   first_name: string;
   last_name: string;
   designation: string;

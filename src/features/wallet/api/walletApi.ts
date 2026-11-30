@@ -25,10 +25,11 @@ export const walletApi = baseApi.injectEndpoints({
       providesTags: [{ type: "Wallet", id: "DETAILS" }],
     }),
 
-    getTransactions: builder.query<WalletTransaction[], void>({
-      query: () => ({
+    getTransactions: builder.query<WalletTransaction[], { limit: number; offset: number }>({
+      query: ({ limit, offset }) => ({
         url: "/wallet/transactions",
         method: "GET",
+        params: { limit, offset },
       }),
       transformResponse: (response: any) => {
         return unwrapApiData<WalletTransaction[]>(response) || [];

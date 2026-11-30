@@ -16,7 +16,7 @@ import { Select } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { DiscussionThread, EmptyState, LoadingSpinner, StatusPill } from "@/components/common";
-import { useAdminReviewViolationMutation, useBoardDecideViolationMutation, useForceAcceptViolationMutation, useGetViolationFineDefaultQuery, useGetViolationMessagesQuery, useGetViolationsQuery, useRespondToViolationMutation, useSendViolationMessageMutation } from "../api/violationsApi";
+import { useAdminReviewViolationMutation, useBoardDecideViolationMutation, useForceAcceptViolationMutation, useGetViolationFineDefaultQuery, useGetViolationMessagesQuery, useGetViolationsQuery, useRespondToViolationMutation, useSendViolationMessageMutation, useWaiveViolationAfterDiscussionMutation } from "../api/violationsApi";
 import { ViolationFormModal, ViolationTable } from "../components";
 import { useViolationDiscussionRealtime } from "../hooks/useViolationDiscussionRealtime";
 import type { Violation, ViolationMessage } from "../types";
@@ -182,12 +182,13 @@ const ViolationDetailPage: React.FC<{
 }> = ({ violation, canRespond, isHomeowner, isAdmin, isBoard, onBack }) => {
   const { account } = useAuth();
   const [adminReview, { isLoading: reviewing }] = useAdminReviewViolationMutation();
+  const [waiveAfterDiscussion, { isLoading: waiving }] = useWaiveViolationAfterDiscussionMutation();
   const [boardDecision, { isLoading: deciding }] = useBoardDecideViolationMutation();
   const [respond, { isLoading: responding }] = useRespondToViolationMutation();
   const [forceAccept, { isLoading: isForceAccepting }] = useForceAcceptViolationMutation();
   const [sendMessage] = useSendViolationMessageMutation();
   const [notes, setNotes] = useState("");
-  const [action, setAction] = useState("Fine");
+  const [action, setAction] = useState(violation.action === "Waive Off" ? "Waive Off" : "Fine");
   const [offenseCount, setOffenseCount] = useState("1");
   const [fine, setFine] = useState("");
   const [hasSetDefaultFine, setHasSetDefaultFine] = useState(false);
@@ -200,10 +201,10 @@ const ViolationDetailPage: React.FC<{
     violation.violator_response === "Accept"
   );
   const responseAllowed = canRespond && violation.status === "Approved" && violation.action === "Fine" && !violation.violator_response;
-  const isDiscussionOpen = !discussionResolved && (
+  const isDiscussionOpen = violation.action === "Fine" && !discussionResolved && (
     discussionRequested || violation.violator_response === "Discuss with Board"
   );
-  const canViewDiscussion = (isDiscussionOpen || discussionResolved || violation.violator_response === "Accept")
+  const canViewDiscussion = (isDiscussionOpen || discussionResolved || violation.violator_response === "Discuss with Board" || violation.violator_response === "Accept")
     && (isBoard || (isHomeowner && violation.is_current_user_violator));
   const { data: messages = [] } = useGetViolationMessagesQuery(violation.id, { skip: !canViewDiscussion });
   useViolationDiscussionRealtime(violation.id, isDiscussionOpen && canViewDiscussion);
@@ -224,6 +225,15 @@ const ViolationDetailPage: React.FC<{
       onBack();
     } catch {
       toast.error(action === "Fine" && !fine ? "Enter a fine amount." : "Unable to save the review.");
+    }
+  };
+  const waiveFine = async () => {
+    try {
+      await waiveAfterDiscussion(violation.id).unwrap();
+      toast.success("Fine waived off. The resident and Board have been notified.");
+      onBack();
+    } catch {
+      toast.error("Unable to waive this fine. It may already have been accepted.");
     }
   };
   const decide = async (outcome: "Approved" | "Rejected") => {
@@ -298,7 +308,7 @@ const ViolationDetailPage: React.FC<{
       </div>
 
       {isHomeowner && <HomeownerViolationDetails violation={violation} />}
-      {isAdmin && <AdminViolationDetails violation={violation} canReview={violation.status === "New"} action={action} onActionChange={setAction} offenseCount={offenseCount} onOffenseCountChange={setOffenseCount} fine={fine} onFineChange={setFine} notes={notes} onNotesChange={setNotes} isReviewing={reviewing} onForward={() => review("Pending Board")} onReject={() => review("Rejected")} />}
+      {isAdmin && <AdminViolationDetails violation={violation} canReview={violation.status === "New"} canWaiveAfterDiscussion={violation.status === "Approved" && violation.action === "Fine" && violation.violator_response === "Discuss with Board" && !violation.fine_applied} action={action} onActionChange={setAction} offenseCount={offenseCount} onOffenseCountChange={setOffenseCount} fine={fine} onFineChange={setFine} notes={notes} onNotesChange={setNotes} isReviewing={reviewing || waiving} onForward={() => review("Pending Board")} onReject={() => review("Rejected")} onWaive={waiveFine} />}
       {isBoard && <BoardViolationDetails violation={violation} canDecide={!violation.is_current_user_violator} notes={notes} onNotesChange={setNotes} isDeciding={deciding} onApprove={() => decide("Approved")} onReject={() => decide("Rejected")} canForceAccept={isDiscussionOpen && violation.action === "Fine"} isForceAccepting={isForceAccepting} onForceAccept={resolveWithForceAccept} discussion={canViewDiscussion ? <ViolationDiscussion isBoard readOnly={!isDiscussionOpen} messages={messages} currentUserId={account?.id || account?.account_id} value={message} onChange={setMessage} onSend={submitMessage} canForceAccept={isDiscussionOpen && violation.action === "Fine"} isForceAccepting={isForceAccepting} onForceAccept={resolveWithForceAccept} /> : undefined} />}
       {responseAllowed && <Card className="space-y-3 p-4"><h3 className="font-semibold">Your response</h3><Select value={response} onValueChange={setResponse} options={responseOptions} placeholder="Choose one response" /><Button disabled={!response || responding} onClick={submitResponse}>Submit response</Button></Card>}
       {isHomeowner && canViewDiscussion && <><HomeownerDiscussionStatus resolved={!isDiscussionOpen} /><ViolationDiscussion readOnly={!isDiscussionOpen} messages={messages} currentUserId={account?.id || account?.account_id} value={message} onChange={setMessage} onSend={submitMessage} canAccept={isDiscussionOpen && violation.violator_response === "Discuss with Board"} isAccepting={responding} onAccept={acceptAfterDiscussion} /></>}
@@ -327,10 +337,10 @@ const ViolationDetailDialog: React.FC<{ violation: Violation; canRespond: boolea
     violation.violator_response === "Accept"
   );
   const responseAllowed = canRespond && violation.status === "Approved" && violation.action === "Fine" && !violation.violator_response;
-  const isDiscussionOpen = !discussionResolved && (
+  const isDiscussionOpen = violation.action === "Fine" && !discussionResolved && (
     discussionRequested || violation.violator_response === "Discuss with Board"
   );
-  const canViewDiscussion = (isDiscussionOpen || discussionResolved || violation.violator_response === "Accept")
+  const canViewDiscussion = (isDiscussionOpen || discussionResolved || violation.violator_response === "Discuss with Board" || violation.violator_response === "Accept")
     && (isBoard || (isHomeowner && violation.is_current_user_violator));
   const { data: messages = [] } = useGetViolationMessagesQuery(violation.id, { skip: !canViewDiscussion });
   useViolationDiscussionRealtime(violation.id, isDiscussionOpen && canViewDiscussion);
@@ -364,7 +374,7 @@ const HomeownerDiscussionStatus: React.FC<{ resolved?: boolean }> = ({ resolved 
     </p>
     <p className="mt-1 text-xs leading-relaxed text-indigo-800">
       {resolved
-        ? "This conversation is retained as a record because the violation has been accepted."
+        ? "This conversation is retained as a record after the violation was resolved."
         : "Your discussion with the Board is open. You will receive a notification when the Board replies."}
     </p>
   </Card>
@@ -475,6 +485,7 @@ const HomeownerViolationDetails: React.FC<{ violation: Violation }> = ({ violati
 const AdminViolationDetails: React.FC<{
   violation: Violation;
   canReview: boolean;
+  canWaiveAfterDiscussion: boolean;
   action: string;
   onActionChange: (value: string) => void;
   offenseCount: string;
@@ -486,9 +497,11 @@ const AdminViolationDetails: React.FC<{
   isReviewing: boolean;
   onForward: () => void;
   onReject: () => void;
+  onWaive: () => void;
 }> = ({
   violation,
   canReview,
+  canWaiveAfterDiscussion,
   action,
   onActionChange,
   offenseCount,
@@ -500,6 +513,7 @@ const AdminViolationDetails: React.FC<{
   isReviewing,
   onForward,
   onReject,
+  onWaive,
 }) => (
   <div className="grid gap-4 lg:grid-cols-2">
     <Card className="space-y-4 bg-slate-50 p-4">
@@ -590,10 +604,20 @@ const AdminViolationDetails: React.FC<{
       </> : <div className="space-y-4 pt-4">
         <DetailItem label="Current status" value={violation.status} boxed />
         <DetailItem label="Violation count" value={violation.offense_count ? `${violation.offense_count} offense` : "Not set"} boxed />
-        <DetailItem label="Action" value={violation.action || "Not set"} boxed />
+        {canWaiveAfterDiscussion ? (
+          <Select label="Action" value={action} onValueChange={onActionChange} options={["Fine", "Waive Off"]} />
+        ) : (
+          <DetailItem label="Action" value={violation.action || "Not set"} boxed />
+        )}
         {violation.fine_amount != null && <DetailItem label="Fine amount" value={`₹${violation.fine_amount}`} boxed />}
         {violation.admin_notes && <DetailItem label="Admin verification notes" value={violation.admin_notes} boxed />}
         {violation.board_notes && <DetailItem label="Board decision notes" value={violation.board_notes} boxed />}
+        {canWaiveAfterDiscussion && (
+          <>
+            <p className="text-xs text-slate-600">After the Board discussion, you can waive the fine before the resident accepts it. This closes the discussion and removes the fine from dues.</p>
+            <Button disabled={action !== "Waive Off" || isReviewing} onClick={onWaive}>Save waiver</Button>
+          </>
+        )}
       </div>}
     </Card>
   </div>

@@ -24,6 +24,9 @@ export const violationsApi = baseApi.injectEndpoints({
     adminReviewViolation: builder.mutation<void, { id: string; data: Record<string, unknown> }>(
       { query: ({ id, data }) => ({ url: `/violations/${id}/admin-review`, method: "PATCH", data }), invalidatesTags: [{ type: "Violations", id: "LIST" }] }
     ),
+    waiveViolationAfterDiscussion: builder.mutation<void, string>(
+      { query: (id) => ({ url: `/violations/${id}/waive-after-discussion`, method: "PATCH" }), invalidatesTags: [{ type: "Violations", id: "LIST" }, { type: "Violations", id: "DUES" }] }
+    ),
     boardDecideViolation: builder.mutation<void, { id: string; data: Record<string, unknown> }>(
       { query: ({ id, data }) => ({ url: `/violations/${id}/board-decision`, method: "PATCH", data }), invalidatesTags: [{ type: "Violations", id: "LIST" }] }
     ),
@@ -49,6 +52,7 @@ export const {
   useGetHomeownerActiveViolationFinesQuery,
   useCreateViolationMutation,
   useAdminReviewViolationMutation,
+  useWaiveViolationAfterDiscussionMutation,
   useBoardDecideViolationMutation,
   useRespondToViolationMutation,
   useForceAcceptViolationMutation,

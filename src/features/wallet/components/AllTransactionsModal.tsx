@@ -1,70 +1,64 @@
 import React, { useState, useEffect } from "react";
 import { ModalWrapper } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { WalletTransaction } from "../types";
+import { useGetTransactionsQuery } from "../api/walletApi";
+import type { WalletTransaction } from "../types";
 import { WalletTransactionItem } from "./WalletTransactionItem";
 
 export interface AllTransactionsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  transactions: WalletTransaction[];
   currencySymbol?: string;
 }
+
+const pageSize = 10;
 
 export const AllTransactionsModal: React.FC<AllTransactionsModalProps> = ({
   isOpen,
   onClose,
-  transactions,
   currencySymbol = "₹",
 }) => {
-  const [txPage, setTxPage] = useState(1);
-  const pageSize = 10;
-  const totalPages = Math.ceil(transactions.length / pageSize) || 1;
-
-  const currentSlice = transactions.slice((txPage - 1) * pageSize, txPage * pageSize);
+  const [offset, setOffset] = useState(0);
+  const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
+  const [hasMore, setHasMore] = useState(true);
+  const { currentData, isFetching, isError, refetch } = useGetTransactionsQuery(
+    { limit: pageSize + 1, offset },
+    { skip: !isOpen },
+  );
 
   useEffect(() => {
     if (!isOpen) {
-      setTxPage(1);
+      setOffset(0);
+      setTransactions([]);
+      setHasMore(true);
+      return;
     }
-  }, [isOpen]);
-
-  const handleClose = () => {
-    setTxPage(1);
-    onClose();
-  };
+    if (!currentData) return;
+    const nextPage = currentData.slice(0, pageSize);
+    setTransactions((previous) => offset === 0
+      ? nextPage
+      : [...previous, ...nextPage.filter((item) => !previous.some((existing) => existing.id === item.id))]);
+    setHasMore(currentData.length > pageSize);
+  }, [currentData, isOpen, offset]);
 
   return (
     <ModalWrapper
       isOpen={isOpen}
-      onClose={handleClose}
+      onClose={onClose}
       title="All Transactions"
-      description="Comprehensive transaction statement and payment history."
+      description="Transaction statement and payment history, loaded 10 at a time."
       size="lg"
       footer={
-        transactions.length > pageSize ? (
-          <div className="flex items-center justify-between w-full">
-            <Button
-              type="button"
-              variant="outline"
-              size="default"
-              disabled={txPage === 1}
-              onClick={() => setTxPage((p) => Math.max(p - 1, 1))}
-            >
-              Previous
-            </Button>
-            <span className="text-xs font-mono font-medium text-slate-500">
-              Page {txPage} of {totalPages}
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="default"
-              disabled={txPage === totalPages}
-              onClick={() => setTxPage((p) => Math.min(p + 1, totalPages))}
-            >
-              Next
-            </Button>
+        transactions.length > 0 || isError ? (
+          <div className="flex w-full items-center justify-between gap-3">
+            <span className="text-xs text-slate-500">Showing {transactions.length} transactions</span>
+            {isError ? (
+              <Button type="button" variant="outline" onClick={() => refetch()}>Retry</Button>
+            ) : hasMore ? (
+              <Button type="button" variant="outline" disabled={isFetching} onClick={() => setOffset((value) => value + pageSize)}>
+                {isFetching ? "Loading..." : "Load More"}
+              </Button>
+            ) : null}
           </div>
         ) : undefined
       }
@@ -72,10 +66,10 @@ export const AllTransactionsModal: React.FC<AllTransactionsModalProps> = ({
       <div className="divide-y divide-slate-100 -mx-6 -my-2 max-h-[60vh] overflow-y-auto">
         {transactions.length === 0 ? (
           <div className="py-12 px-6 text-center text-slate-400 text-xs">
-            No transactions recorded yet.
+            {isFetching ? "Loading transactions..." : isError ? "Unable to load transactions." : "No transactions recorded yet."}
           </div>
         ) : (
-          currentSlice.map((tx) => (
+          transactions.map((tx) => (
             <WalletTransactionItem
               key={tx.id}
               transaction={tx}

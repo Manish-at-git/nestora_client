@@ -33,7 +33,7 @@ export function StaffPage() {
   return <div className="space-y-5">
     <Tabs defaultValue="directory">
       <TabsList><TabsTrigger value="directory">Staff Directory</TabsTrigger><TabsTrigger value="attendance">Attendance History</TabsTrigger></TabsList>
-      <TabsContent value="directory"><StaffTable staff={staff} isLoading={staffLoading} canManage={canCreate} canScan={canUpdate} onAdd={() => setFormStaff(null)} onEdit={setFormStaff} onPass={setPassStaff} onScan={() => setScannerOpen(true)} /></TabsContent>
+      <TabsContent value="directory"><StaffTable staff={staff} isLoading={staffLoading} canManage={canCreate} canScan={canUpdate} isSecurityUser={account?.role_code === ROLE_CODE.SECURITY} onAdd={() => setFormStaff(null)} onEdit={setFormStaff} onPass={setPassStaff} onScan={() => setScannerOpen(true)} /></TabsContent>
       <TabsContent value="attendance"><StaffAttendanceTable attendance={attendance} isLoading={attendanceLoading} canAddPastAttendance={canAddPastAttendance} onAddPastAttendance={() => setPastAttendanceOpen(true)} /></TabsContent>
     </Tabs>
     <StaffFormModal isOpen={formStaff !== undefined} staff={formStaff || null} onClose={() => setFormStaff(undefined)} />

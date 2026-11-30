@@ -20,11 +20,6 @@ export const WalletTransactionsList: React.FC<WalletTransactionsListProps> = ({
       <div className="p-4 sm:px-6 border-b border-slate-100 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <h3 className="text-base font-semibold text-slate-800 tracking-tight">Recent Transactions</h3>
-          {transactions.length > 0 && (
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono">
-              {transactions.length}
-            </span>
-          )}
         </div>
         {transactions.length > 0 && (
           <Button
@@ -52,9 +47,7 @@ export const WalletTransactionsList: React.FC<WalletTransactionsListProps> = ({
             </p>
           </div>
         ) : (
-          transactions
-            .slice(0, 5)
-            .map((tx) => (
+          transactions.map((tx) => (
               <WalletTransactionItem
                 key={tx.id}
                 transaction={tx}

@@ -20,6 +20,10 @@ export const staffApi = baseApi.injectEndpoints({
       query: (associationId) => ({ url: `/staff/lookups/associations/${associationId}/blocks`, method: "GET" }),
       transformResponse: (response: unknown) => unwrapApiList<StaffBlock>(response),
     }),
+    getStaffAssociationVendors: builder.query<StaffBlock[], string>({
+      query: (associationId) => ({ url: `/staff/lookups/associations/${associationId}/vendors`, method: "GET" }),
+      transformResponse: (response: unknown) => unwrapApiList<StaffBlock>(response),
+    }),
     getStaffBlockUnits: builder.query<StaffUnit[], string>({
       query: (blockId) => ({ url: `/staff/lookups/blocks/${blockId}/units`, method: "GET" }),
       transformResponse: (response: unknown) => unwrapApiList<StaffUnit>(response),
@@ -56,6 +60,7 @@ export const {
   useGetStaffQuery,
   useGetStaffAttendanceQuery,
   useGetStaffAssociationBlocksQuery,
+  useGetStaffAssociationVendorsQuery,
   useGetStaffBlockUnitsQuery,
   useGetMonthlyStaffAttendanceReportQuery,
   useCreateStaffMutation,

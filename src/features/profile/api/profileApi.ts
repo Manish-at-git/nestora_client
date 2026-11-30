@@ -33,6 +33,7 @@ export const profileApi = baseApi.injectEndpoints({
           experience: res?.experience || [],
           association_name: res?.association_name,
           association_id: res?.association_id,
+          visitor_gate_notifications_enabled: res?.visitor_gate_notifications_enabled ?? true,
         };
       },
       providesTags: [{ type: "UserProfile", id: "DATA" }],
@@ -48,6 +49,25 @@ export const profileApi = baseApi.injectEndpoints({
         { type: "UserProfile", id: "DATA" },
         { type: "Auth" },
       ],
+    }),
+
+    updateVisitorGateNotifications: builder.mutation<{ ok: boolean }, boolean>({
+      query: (enabled) => ({
+        url: "/profile/visitor-gate-notifications",
+        method: "PUT",
+        data: { enabled },
+      }),
+      async onQueryStarted(enabled, { dispatch, queryFulfilled }) {
+        const update = dispatch(profileApi.util.updateQueryData("getProfileData", undefined, (profile) => {
+          profile.visitor_gate_notifications_enabled = enabled;
+        }));
+        try {
+          await queryFulfilled;
+        } catch {
+          update.undo();
+        }
+      },
+      invalidatesTags: [{ type: "UserProfile", id: "DATA" }],
     }),
 
     // Vehicle endpoints
@@ -163,6 +183,7 @@ export const profileApi = baseApi.injectEndpoints({
 export const {
   useGetProfileDataQuery,
   useUpdateUserDetailsMutation,
+  useUpdateVisitorGateNotificationsMutation,
   useAddVehicleMutation,
   useUpdateVehicleMutation,
   useDeleteVehicleMutation,

@@ -35,7 +35,7 @@ export const WalletPage: React.FC = () => {
   const { data: wallet, isLoading: isWalletLoading, refetch: refetchWallet } = useGetWalletQuery(undefined, {
     skip: !canView,
   });
-  const { data: transactions = [], isLoading: isTxLoading, refetch: refetchTx } = useGetTransactionsQuery(undefined, {
+  const { data: transactions = [], isLoading: isTxLoading, refetch: refetchTx } = useGetTransactionsQuery({ limit: 5, offset: 0 }, {
     skip: !canView,
   });
 
@@ -170,7 +170,6 @@ export const WalletPage: React.FC = () => {
       <AllTransactionsModal
         isOpen={showAllTransactions}
         onClose={() => setShowAllTransactions(false)}
-        transactions={transactions}
         currencySymbol={currencySymbol}
       />
     </div>

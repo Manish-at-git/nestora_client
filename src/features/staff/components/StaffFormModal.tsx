@@ -12,7 +12,7 @@ import {
   useGetLocationRegionsQuery,
 } from "@/features/locations/api/locationsApi";
 import { isEmail, isPersonName, isPhoneNumber, isPincode } from "@/utils/validation";
-import { useCreateStaffMutation, useGetStaffAssociationBlocksQuery, useGetStaffBlockUnitsQuery, useUpdateStaffMutation } from "../api";
+import { useCreateStaffMutation, useGetStaffAssociationBlocksQuery, useGetStaffAssociationVendorsQuery, useGetStaffBlockUnitsQuery, useUpdateStaffMutation } from "../api";
 import { STAFF_WORK_TYPES } from "../constants";
 import type { StaffMember, StaffPayload } from "../types";
 
@@ -23,7 +23,7 @@ interface StaffFormModalProps {
 }
 
 const emptyForm: StaffPayload = {
-  association_id: "", first_name: "", last_name: "", designation: "", contact_number: "",
+  association_id: "", vendor_id: "", first_name: "", last_name: "", designation: "", contact_number: "",
   email: "", assignment_type: "common_area", block_id: "", unit_id: "", address_line_1: "", address_line_2: "", city_id: "", pincode: "",
   emergency_contact_name: "", emergency_contact_number: "", id_proof_url: "", profile_pic_url: "",
   is_active: true,
@@ -39,6 +39,7 @@ export function StaffFormModal({ isOpen, staff, onClose }: StaffFormModalProps) 
   const { data: regions = [], isLoading: regionsLoading } = useGetLocationRegionsQuery(countryId, { skip: !isOpen || !countryId });
   const { data: cities = [], isLoading: citiesLoading } = useGetLocationCitiesQuery(regionId, { skip: !isOpen || !regionId });
   const { data: blocks = [], isLoading: blocksLoading } = useGetStaffAssociationBlocksQuery(form.association_id, { skip: !isOpen || form.assignment_type !== "unit" || !form.association_id });
+  const { currentData: vendors = [], isFetching: vendorsLoading, isError: vendorsError } = useGetStaffAssociationVendorsQuery(form.association_id, { skip: !isOpen || !form.association_id });
   const { data: units = [], isLoading: unitsLoading } = useGetStaffBlockUnitsQuery(form.block_id || "", { skip: !isOpen || form.assignment_type !== "unit" || !form.block_id });
   const [createStaff, createState] = useCreateStaffMutation();
   const [updateStaff, updateState] = useUpdateStaffMutation();
@@ -51,7 +52,7 @@ export function StaffFormModal({ isOpen, staff, onClose }: StaffFormModalProps) 
     setCountryId(staff?.country_id || "");
     setRegionId(staff?.region_id || "");
     setForm(staff ? {
-      association_id: staff.association_id, first_name: staff.first_name, last_name: staff.last_name,
+      association_id: staff.association_id, vendor_id: staff.vendor_id || "", first_name: staff.first_name, last_name: staff.last_name,
       designation: staff.designation, contact_number: staff.contact_number, email: staff.email || "",
       assignment_type: staff.assignment_type || "common_area", block_id: staff.block_id || "", unit_id: staff.unit_id || "",
       address_line_1: staff.address_line_1 || "", address_line_2: staff.address_line_2 || "",
@@ -111,6 +112,7 @@ export function StaffFormModal({ isOpen, staff, onClose }: StaffFormModalProps) 
     if (!validate()) return;
     const payload: StaffPayload = {
       ...form,
+      vendor_id: form.vendor_id || null,
       first_name: form.first_name.trim(), last_name: form.last_name.trim(), designation: form.designation.trim(),
       contact_number: form.contact_number.trim(), email: form.email.trim(),
       address_line_1: form.address_line_1.trim(), address_line_2: form.address_line_2?.trim() || undefined,
@@ -130,7 +132,8 @@ export function StaffFormModal({ isOpen, staff, onClose }: StaffFormModalProps) 
 
   return <FormModal isOpen={isOpen} onClose={onClose} title={isEditing ? "Edit Staff Member" : "Add Staff Member"} description="Staff can sign in with their email and generated temporary password. Their permanent QR pass records attendance." icon={isEditing ? <Pencil size={18} /> : <UserPlus size={18} />} size="2xl" isSubmitting={isSaving} submitText={isEditing ? "Save Changes" : "Add Staff"} loadingText="Saving Staff" onSubmit={submit} formProps={{ id: "staff-form" }}>
     <div className="space-y-5">
-      <FormField label="Association" required error={errors.association_id}><Select value={form.association_id} onChange={(event) => { change("association_id", event.target.value); change("block_id", ""); change("unit_id", ""); }} options={associations.map((association) => ({ value: String(association.id), label: association.name }))} placeholder="Select association" disabled={isSaving} /></FormField>
+      <FormField label="Association" required error={errors.association_id}><Select value={form.association_id} onChange={(event) => { change("association_id", event.target.value); change("vendor_id", ""); change("block_id", ""); change("unit_id", ""); }} options={associations.map((association) => ({ value: String(association.id), label: association.name }))} placeholder="Select association" disabled={isSaving} /></FormField>
+      <FormField label="Vendor" helperText={vendorsError ? "Unable to load vendors. Reopen the form to try again." : "Optional"}><Select value={form.vendor_id || ""} onValueChange={(value) => change("vendor_id", value)} onClear={() => change("vendor_id", "")} clearable options={vendors.map((vendor) => ({ value: vendor.id, label: vendor.name }))} placeholder={vendorsLoading ? "Loading vendors..." : "Select vendor"} disabled={isSaving || !form.association_id || vendorsLoading || vendorsError} /></FormField>
       <section className="space-y-3 border-t border-slate-100 pt-4">
         <RadioGroup label="Assignment Type" required orientation="horizontal" value={form.assignment_type} onChange={(value) => { change("assignment_type", value as "common_area" | "unit"); if (value === "common_area") { change("block_id", ""); change("unit_id", ""); } }} options={[{ value: "common_area", label: "Common Area" }, { value: "unit", label: "Unit" }]} error={errors.assignment_type} disabled={isSaving} />
         {form.assignment_type === "unit" ? <div className="grid gap-4 sm:grid-cols-2">

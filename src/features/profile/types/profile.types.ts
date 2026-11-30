@@ -159,6 +159,7 @@ export interface ExperienceFormData {
 
 export interface ProfileData {
   ok?: boolean;
+  visitor_gate_notifications_enabled: boolean;
   user_details: UserDetails;
   family_members: FamilyMember[];
   unit_homeowners: UnitHomeowner[];

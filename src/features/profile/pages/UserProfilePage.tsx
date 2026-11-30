@@ -1,10 +1,13 @@
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
+import { ROLE_CODE } from "@/constants/roleCodes";
+import { Switch } from "@/components/ui/switch";
 import { LoadingSpinner, DeleteModal } from "@/components/common";
 import { usePageHeader } from "@/hooks/usePageHeader";
 import {
   useGetProfileDataQuery,
+  useUpdateVisitorGateNotificationsMutation,
   useDeleteVehicleMutation,
   useDeletePetMutation,
   useDeleteEducationMutation,
@@ -48,6 +51,10 @@ export const UserProfilePage: React.FC = () => {
   const isEmployee = [ROLES_STRING.ADMIN, ROLES_STRING.ACCOUNTANT, ROLES_STRING.CSR, ROLES_STRING.SECURITY].includes(roleCode);
   const isHomeownerGroup = [ROLES_STRING.HOMEOWNER, ROLES_STRING.BOARD_MEMBER, ROLES_STRING.COMMITTEE_MEMBER, ROLES_STRING.TENANT].includes(roleCode);
   const isTenant = roleCode === ROLES_STRING.TENANT;
+  const canSetVisitorGateNotifications =
+    roleCode === ROLE_CODE.HOMEOWNER ||
+    roleCode === ROLE_CODE.BOARD_MEMBER ||
+    roleCode === ROLE_CODE.COMMITTEE_MEMBER;
 
   usePageHeader({
     title: isSuper ? "Super Administrator Profile" : "My Profile",
@@ -64,6 +71,16 @@ export const UserProfilePage: React.FC = () => {
   });
 
   const [deleteVehicle, { isLoading: isDeletingVehicle }] = useDeleteVehicleMutation();
+  const [updateVisitorGateNotifications, { isLoading: isSavingVisitorPreference }] = useUpdateVisitorGateNotificationsMutation();
+
+  const handleVisitorGateNotificationChange = async (enabled: boolean) => {
+    try {
+      await updateVisitorGateNotifications(enabled).unwrap();
+      toast.success(enabled ? "Visitor gate notifications enabled" : "Visitor gate notifications muted");
+    } catch {
+      toast.error("Unable to update visitor gate notifications");
+    }
+  };
   const [deletePet, { isLoading: isDeletingPet }] = useDeletePetMutation();
   const [deleteEducation, { isLoading: isDeletingEducation }] = useDeleteEducationMutation();
   const [deleteExperience, { isLoading: isDeletingExperience }] = useDeleteExperienceMutation();
@@ -249,6 +266,24 @@ export const UserProfilePage: React.FC = () => {
         roleCode={account?.role_code}
         defaultEmail={account?.email || profile?.email}
       />
+
+      {canSetVisitorGateNotifications ? (
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="text-base font-semibold text-slate-900">Notification preferences</h2>
+          <div className="mt-4 flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-slate-800">Visitor gate notifications</p>
+              <p className="mt-1 text-xs text-slate-500">Alerts when Security registers a visitor for your unit. Other notifications are unaffected.</p>
+            </div>
+            <Switch
+              aria-label="Visitor gate notifications"
+              checked={profileData?.visitor_gate_notifications_enabled ?? true}
+              onCheckedChange={handleVisitorGateNotificationChange}
+              disabled={isSavingVisitorPreference}
+            />
+          </div>
+        </section>
+      ) : null}
 
       {isSuper ? (
         <div className="space-y-6">
