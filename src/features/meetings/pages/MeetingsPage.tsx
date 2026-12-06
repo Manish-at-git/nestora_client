@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import { Plus, Search, Calendar, Filter } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -79,6 +79,7 @@ export const MeetingsPage: React.FC<MeetingsPageProps> = ({
     { skip: !canView, refetchOnMountOrArgChange: true },
   );
   const [updateAttendance] = useUpdateMeetingAttendanceMutation();
+  const pendingAttendance = useRef(new Set<string>());
 
   const userRoleCode = account?.role_code;
   const userIsAdmin = userRoleCode === ROLE_CODE.ADMIN || userRoleCode === ROLE_CODE.SUPER_ADMIN;
@@ -129,11 +130,15 @@ export const MeetingsPage: React.FC<MeetingsPageProps> = ({
   }, [meetings, scope, searchQuery]);
 
   const handleRSVP = async (meetingId: string | number, status: string) => {
+    const key = String(meetingId);
+    if (pendingAttendance.current.has(key)) return;
+    pendingAttendance.current.add(key);
     try {
       await updateAttendance({ id: meetingId, status }).unwrap();
-      toast.success(`RSVP marked as: ${status}`);
     } catch (err: any) {
       toast.error(err.data?.detail || err.message || "Failed to update RSVP");
+    } finally {
+      pendingAttendance.current.delete(key);
     }
   };
 

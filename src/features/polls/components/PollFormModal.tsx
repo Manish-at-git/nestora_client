@@ -106,6 +106,13 @@ export const PollFormModal: React.FC<PollFormModalProps> = ({
 
   const formValues = watch();
   const options = watch("options") || ["", ""];
+  const hasMultipleChoiceOptions = options.filter((option) => option.trim()).length > 2;
+
+  useEffect(() => {
+    if (!hasMultipleChoiceOptions && formValues.is_multiple_choice) {
+      setValue("is_multiple_choice", false);
+    }
+  }, [hasMultipleChoiceOptions, formValues.is_multiple_choice, setValue]);
 
   useEffect(() => {
     if (isOpen) {
@@ -178,7 +185,7 @@ export const PollFormModal: React.FC<PollFormModalProps> = ({
       question: data.question.trim(),
       description: data.description?.trim() || undefined,
       options: validOptions,
-      is_multiple_choice: Boolean(data.is_multiple_choice),
+      is_multiple_choice: validOptions.length > 2 && Boolean(data.is_multiple_choice),
       visibility: data.visibility || "All",
       status: data.status || "Published",
       end_date: data.end_date || undefined,
@@ -246,7 +253,7 @@ export const PollFormModal: React.FC<PollFormModalProps> = ({
       votes_count: 0,
       percentage: 0,
     })),
-    is_multiple_choice: formValues.is_multiple_choice,
+    is_multiple_choice: hasMultipleChoiceOptions && formValues.is_multiple_choice,
     visibility: formValues.visibility || "All",
     status: formValues.status || "Draft",
     end_date: formValues.end_date || undefined,
@@ -471,11 +478,13 @@ export const PollFormModal: React.FC<PollFormModalProps> = ({
               control={control}
               render={({ field }) => (
                 <Checkbox
-                  checked={Boolean(field.value)}
+                  checked={hasMultipleChoiceOptions && Boolean(field.value)}
                   onCheckedChange={field.onChange}
-                  disabled={isFormDisabled}
+                  disabled={isFormDisabled || !hasMultipleChoiceOptions}
                   label="Multiple Choice Voting"
-                  description="Allow community members to select multiple options instead of just one"
+                  description={hasMultipleChoiceOptions
+                    ? "Allow community members to select multiple options instead of just one"
+                    : "Add at least 3 filled options to enable multiple choice voting"}
                 />
               )}
             />

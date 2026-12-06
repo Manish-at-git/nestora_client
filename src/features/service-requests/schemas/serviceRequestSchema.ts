@@ -19,7 +19,7 @@ export const serviceRequestSchema = z
     custom_title: z
       .string()
       .trim()
-      .max(120, "Title cannot exceed 120 characters")
+      .max(120, "Subject cannot exceed 120 characters")
       .optional()
       .or(z.literal("")),
     description: z
@@ -37,7 +37,7 @@ export const serviceRequestSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["custom_title"],
-        message: "Please enter a title for this service request",
+        message: "Please enter a subject for this service request",
       });
     }
   });

@@ -556,16 +556,16 @@ export const ServiceRequestFormModal: React.FC<ServiceRequestFormModalProps> = (
           </FormField>
         )}
 
-        {/* Title Input (Shown when Service Type is "Other" or Sub Category is "Other Option", matching old frontend) */}
+        {/* Subject is required for Other service types or Other Option subcategories. */}
         {showCustomTitle && (
           <FormField
-            label={selectedServiceType === "Other" ? "Custom Title" : "Title"}
+            label="Subject"
             required
             error={getFieldError("custom_title")}
           >
             <Input
               withFormField={false}
-              placeholder="Enter title"
+              placeholder="Enter subject"
               {...register("custom_title")}
               disabled={isSubmitting || isUploadingFile}
               error={Boolean(getFieldError("custom_title"))}

@@ -131,7 +131,7 @@ export const PollCard: React.FC<PollCardProps> = ({
           <div className="flex items-center gap-2">
             <Info size={14} className="text-blue-500 shrink-0" />
             <span className="text-slate-600">
-              {poll.is_multiple_choice
+              {poll.is_multiple_choice && optionsCount > 2
                 ? "Multiple choice allowed"
                 : "Single choice only"}
             </span>

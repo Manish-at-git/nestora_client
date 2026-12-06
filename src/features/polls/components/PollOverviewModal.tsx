@@ -118,7 +118,7 @@ export const PollOverviewModal: React.FC<PollOverviewModalProps> = ({
             <div>
               <p className="text-slate-400 font-medium mb-0.5">Voting Type</p>
               <p className="text-slate-800 font-semibold">
-                {poll.is_multiple_choice ? "Multiple Choice" : "Single Choice"}
+                {poll.is_multiple_choice && poll.options.length > 2 ? "Multiple Choice" : "Single Choice"}
               </p>
             </div>
           </div>

@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
-import { X, Send, Smile } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Send } from "lucide-react";
 import { toast } from "sonner";
 import apiClient from "@/services/api/apiClient";
+import { ModalWrapper } from "@/components/common/ModalWrapper";
+import { connectSocket, listenSocketMessage } from "@/services/realtime";
 
 export interface CommentsModalProps {
   isOpen: boolean;
@@ -20,7 +22,6 @@ interface CommentItem {
   content?: string;
   body?: string;
   created_at?: string;
-  [key: string]: any;
 }
 
 export const CommentsModal: React.FC<CommentsModalProps> = ({
@@ -34,16 +35,13 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
+  const requestSequence = useRef(0);
 
-  useEffect(() => {
-    if (isOpen && itemId) {
-      fetchComments();
-    }
-  }, [isOpen, itemId, itemType]);
-
-  const fetchComments = async () => {
+  const fetchComments = useCallback(async (showLoading = false) => {
+    if (itemId === null) return;
+    const request = ++requestSequence.current;
     try {
-      setFetching(true);
+      if (showLoading) setFetching(true);
       const endpoint =
         itemType === "event"
           ? `/events/${itemId}/comments`
@@ -51,15 +49,42 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
           ? `/polls/${itemId}/comments`
           : `/announcements/${itemId}/comments`;
       const { data } = await apiClient.get(endpoint);
-      setComments(data?.data || data || []);
+      if (request === requestSequence.current) {
+        setComments(data?.data || data || []);
+      }
     } catch {
-      toast.error("Failed to load comments");
+      if (showLoading && request === requestSequence.current) {
+        toast.error("Failed to load comments");
+      }
     } finally {
-      setFetching(false);
+      if (request === requestSequence.current) setFetching(false);
     }
-  };
+  }, [itemId, itemType]);
 
-  if (!isOpen || !itemId) return null;
+  useEffect(() => {
+    if (!isOpen || itemId === null) return;
+
+    setComments([]);
+    void fetchComments(true);
+    const refresh = () => {
+      if (document.visibilityState === "visible") void fetchComments();
+    };
+    const unsubscribe = listenSocketMessage((event) => {
+      if (event.type === "comments.changed") refresh();
+    });
+    void connectSocket().catch(() => undefined);
+    const interval = window.setInterval(refresh, 10_000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+
+    return () => {
+      requestSequence.current += 1;
+      unsubscribe();
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [fetchComments, isOpen, itemId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,7 +100,7 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
 
       await apiClient.post(endpoint, { comment: newComment.trim() });
       setNewComment("");
-      fetchComments();
+      await fetchComments();
       if (onCommentAdded) onCommentAdded();
     } catch {
       toast.error("Failed to post comment");
@@ -95,67 +120,60 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex justify-center items-center z-50 p-4">
-      <div className="bg-white rounded-3xl shadow-xl w-full max-w-lg flex flex-col max-h-[80vh]">
-        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 rounded-t-3xl">
-          <h2 className="text-xl font-bold text-slate-800">Comments</h2>
+    <ModalWrapper
+      isOpen={isOpen && itemId !== null}
+      onClose={onClose}
+      title="Comments"
+      size="lg"
+      className="h-[80vh]"
+      bodyClassName="min-h-0 bg-slate-50/50 overscroll-contain"
+      footer={
+        <form onSubmit={handleSubmit} className="flex w-full gap-2">
+          <input
+            type="text"
+            value={newComment}
+            onChange={(e) => setNewComment(e.target.value)}
+            placeholder="Write a comment..."
+            className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-slate-800 focus:outline-none"
+          />
           <button
-            onClick={onClose}
-            className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-500 cursor-pointer"
+            type="submit"
+            disabled={loading || !newComment.trim()}
+            className="bg-blue-600 text-white p-3 rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center"
+            aria-label="Post comment"
           >
-            <X size={20} />
+            <Send size={18} />
           </button>
+        </form>
+      }
+    >
+      {fetching ? (
+        <div className="text-center text-slate-500 py-8">Loading comments...</div>
+      ) : comments.length === 0 ? (
+        <div className="text-center text-slate-500 py-8">
+          No comments yet. Be the first to share your thoughts!
         </div>
-
-        <div className="p-6 overflow-y-auto flex-1 bg-slate-50/50">
-          {fetching ? (
-            <div className="text-center text-slate-500 py-8">Loading comments...</div>
-          ) : comments.length === 0 ? (
-            <div className="text-center text-slate-500 py-8">
-              No comments yet. Be the first to share your thoughts!
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {comments.map((c) => (
-                <div
-                  key={c.id}
-                  className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm"
-                >
-                  <div className="flex justify-between items-center mb-1 text-xs">
-                    <span className="font-bold text-slate-800">
-                      {c.author_name || c.user_name || "Resident"}
-                    </span>
-                    <span className="text-slate-400">{formatDate(c.created_at)}</span>
-                  </div>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {c.comment || c.content}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="p-4 border-t border-slate-100 bg-white rounded-b-3xl relative">
-          <form onSubmit={handleSubmit} className="flex gap-2 relative">
-            <input
-              type="text"
-              value={newComment}
-              onChange={(e) => setNewComment(e.target.value)}
-              placeholder="Write a comment..."
-              className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-slate-800 focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={loading || !newComment.trim()}
-              className="bg-blue-600 text-white p-3 rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center"
+      ) : (
+        <div className="space-y-4">
+          {comments.map((comment) => (
+            <div
+              key={comment.id}
+              className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
             >
-              <Send size={18} />
-            </button>
-          </form>
+              <div className="mb-1 flex justify-between gap-3 text-xs">
+                <span className="font-bold text-slate-800">
+                  {comment.author_name || comment.user_name || "Resident"}
+                </span>
+                <span className="shrink-0 text-slate-400">{formatDate(comment.created_at)}</span>
+              </div>
+              <p className="break-words text-sm leading-relaxed text-slate-600">
+                {comment.comment || comment.content || comment.body}
+              </p>
+            </div>
+          ))}
         </div>
-      </div>
-    </div>
+      )}
+    </ModalWrapper>
   );
 };
 

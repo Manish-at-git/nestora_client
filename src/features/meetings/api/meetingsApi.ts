@@ -91,6 +91,17 @@ export const meetingsApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiResponse<{ updated: boolean }>) => ({
         ok: response.success,
       }),
+      async onQueryStarted({ id, status }, { dispatch, getState, queryFulfilled }) {
+        const cachedArgs = meetingsApi.util.selectCachedArgsForQuery(getState(), "getMeetings");
+        const patches = cachedArgs.map((arg) => dispatch(
+          meetingsApi.util.updateQueryData("getMeetings", arg, (draft) => {
+            const meeting = draft.find((item) => String(item.id) === String(id));
+            if (meeting) meeting.my_attendance_status = status as Meeting["my_attendance_status"];
+          }),
+        ));
+        try { await queryFulfilled; }
+        catch { patches.forEach((patch) => patch.undo()); }
+      },
       invalidatesTags: ["Meetings"],
     }),
   }),

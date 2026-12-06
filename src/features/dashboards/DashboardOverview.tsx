@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { FEATURE_REFRESH_EVENT, type RefreshDomain } from "@/services/realtime/useFeatureRefresh";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 import apiClient from "@/services/api/apiClient";
@@ -142,6 +143,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
   const [postText, setPostText] = useState("");
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
+  const timelineLoadVersion = useRef(0);
+  const pendingAttendance = useRef(new Map<string, string>());
   const [loading, setLoading] = useState(true);
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -184,21 +187,36 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   });
   const totalOutstandingDues = calculateOutstandingDues(account, activeViolationFines);
 
-  const fetchTimeline = async (currentOffset: number = 0) => {
+  const fetchTimeline = async (currentOffset: number = 0, refresh = false) => {
+    const version = ++timelineLoadVersion.current;
     try {
-      setLoading(true);
-      const res = await apiClient.get(`/timeline?limit=${limit}&offset=${currentOffset}`);
+      if (!refresh) setLoading(true);
+      const pageLimit = refresh ? Math.min(offset + limit, 100) : limit;
+      const res = await apiClient.get(`/timeline?limit=${pageLimit}&offset=${currentOffset}`);
+      if (version !== timelineLoadVersion.current) return;
       if ((res.data?.success || res.data?.ok) && Array.isArray(res.data.data)) {
-        if (res.data.data.length < limit) {
-          setHasMore(false);
-        }
+        if (!refresh || offset + limit <= pageLimit) setHasMore(res.data.data.length >= pageLimit);
+        const visiblePage = (res.data.data as TimelineItem[]).map((item) => {
+          const pending = pendingAttendance.current.get(`${item.item_type}:${item.id}`);
+          if (!pending) return item;
+          return item.item_type === "meeting"
+            ? { ...item, my_attendance_status: pending }
+            : { ...item, my_rsvp_status: pending };
+        });
         if (currentOffset === 0) {
-          setTimeline(res.data.data);
+          setTimeline((previous) => {
+            if (refresh && offset + limit > pageLimit) {
+              const ids = new Set(visiblePage.map((item) => `${item.item_type}:${item.id}`));
+              return [...visiblePage, ...previous.slice(pageLimit).filter((item) => !ids.has(`${item.item_type}:${item.id}`))];
+            }
+            return visiblePage;
+          });
         } else {
-          setTimeline((prev) => [...prev, ...res.data.data]);
+          setTimeline((prev) => [...prev, ...visiblePage]);
         }
       }
     } catch {
+      if (version !== timelineLoadVersion.current) return;
       // Fallback
       try {
         const [aRes, eRes, pRes] = await Promise.all([
@@ -206,6 +224,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           apiClient.get("/events?scope=upcoming"),
           apiClient.get("/polls"),
         ]);
+        if (version !== timelineLoadVersion.current) return;
         const aList = (aRes.data?.data || aRes.data || []).map((x: any) => ({
           ...x,
           item_type: "announcement" as const,
@@ -223,7 +242,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         toast.error("Failed to load timeline");
       }
     } finally {
-      setLoading(false);
+      if (version === timelineLoadVersion.current) setLoading(false);
     }
   };
 
@@ -231,7 +250,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     try {
       const res = await apiClient.get("/meetings");
       const list = res.data?.data || res.data || [];
-      if (Array.isArray(list) && list.length > 0) {
+      if (Array.isArray(list)) {
         const now = new Date();
         const upcoming = list
           .filter((m: any) => {
@@ -254,8 +273,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     try {
       const res = await apiClient.get("/events?scope=upcoming");
       const list = res.data?.data || res.data || [];
-      if (Array.isArray(list) && list.length > 0) {
-        setUpcomingEvent(list[0]);
+      if (Array.isArray(list)) {
+        setUpcomingEvent(list[0] || null);
       }
     } catch {
       // ignore
@@ -267,6 +286,19 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     fetchUpcomingMeeting();
     fetchUpcomingEvent();
   }, []);
+
+  useEffect(() => {
+    const refresh = (event: Event) => {
+      const domains = (event as CustomEvent<RefreshDomain[]>).detail || [];
+      if (domains.some((domain) => ["Announcements", "Events", "Polls", "Meetings"].includes(domain))) {
+        void fetchTimeline(0, true);
+      }
+      if (domains.includes("Meetings")) void fetchUpcomingMeeting();
+      if (domains.includes("Events")) void fetchUpcomingEvent();
+    };
+    window.addEventListener(FEATURE_REFRESH_EVENT, refresh);
+    return () => window.removeEventListener(FEATURE_REFRESH_EVENT, refresh);
+  }, [offset]);
 
   const handleLoadMore = () => {
     const nextOffset = offset + limit;
@@ -323,26 +355,38 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   };
 
   const handleRSVP = async (meetingId: string | number, status: string) => {
+    const key = `meeting:${meetingId}`;
+    if (pendingAttendance.current.has(key)) return;
+    const previousStatus = timeline.find((item) => item.item_type === "meeting" && String(item.id) === String(meetingId))?.my_attendance_status;
+    pendingAttendance.current.set(key, status);
+    setTimeline((prev) => prev.map((item) => item.item_type === "meeting" && String(item.id) === String(meetingId)
+      ? { ...item, my_attendance_status: status } : item));
     try {
       await apiClient.post(`/meetings/${meetingId}/attendance`, { status });
-      toast.success("RSVP updated!");
-      setTimeline((prev) =>
-        prev.map((m) => (m.id === meetingId ? { ...m, my_attendance_status: status } : m))
-      );
     } catch {
+      setTimeline((prev) => prev.map((item) => item.item_type === "meeting" && String(item.id) === String(meetingId)
+        ? { ...item, my_attendance_status: previousStatus } : item));
       toast.error("Failed to update RSVP status");
+    } finally {
+      pendingAttendance.current.delete(key);
     }
   };
 
   const handleEventRSVP = async (eventId: string | number, status: string) => {
+    const key = `event:${eventId}`;
+    if (pendingAttendance.current.has(key)) return;
+    const previousStatus = timeline.find((item) => item.item_type === "event" && String(item.id) === String(eventId))?.my_rsvp_status;
+    pendingAttendance.current.set(key, status);
+    setTimeline((prev) => prev.map((item) => item.item_type === "event" && String(item.id) === String(eventId)
+      ? { ...item, my_rsvp_status: status } : item));
     try {
       await apiClient.post(`/events/${eventId}/rsvp`, { status });
-      toast.success(status === "going" ? "Successfully registered for event!" : "RSVP updated!");
-      setTimeline((prev) =>
-        prev.map((e) => (e.id === eventId ? { ...e, my_rsvp_status: status } : e))
-      );
     } catch {
+      setTimeline((prev) => prev.map((item) => item.item_type === "event" && String(item.id) === String(eventId)
+        ? { ...item, my_rsvp_status: previousStatus } : item));
       toast.error("Failed to update registration status");
+    } finally {
+      pendingAttendance.current.delete(key);
     }
   };
 

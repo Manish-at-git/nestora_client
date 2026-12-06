@@ -21,6 +21,7 @@ import {
 } from "@/constants/roleCodes";
 import { FEATURES } from "@/constants/featureCodes";
 import { usePermission } from "@/hooks/usePermission";
+import { useFeatureRefresh } from "@/services/realtime/useFeatureRefresh";
 import {
   cn,
 } from "@/lib/utils";
@@ -55,6 +56,7 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
   associationAllowedFeatures,
 }) => {
   const { account, profile, logout } = useAuth();
+  useFeatureRefresh(Boolean(account));
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useAppDispatch();

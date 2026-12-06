@@ -31,6 +31,13 @@ export const pollSchema = z
     status: z.string().default("Published"),
   })
   .refine(
+    (data) => !data.is_multiple_choice || data.options.filter((option) => option.trim()).length > 2,
+    {
+      message: "Multiple choice voting requires at least 3 filled options.",
+      path: ["is_multiple_choice"],
+    }
+  )
+  .refine(
     (data) => {
       if (data.end_date) {
         const endDate = new Date(data.end_date);

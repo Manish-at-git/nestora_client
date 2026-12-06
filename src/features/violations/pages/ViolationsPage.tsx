@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Plus, ShieldAlert } from "lucide-react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ import { DiscussionThread, EmptyState, LoadingSpinner, StatusPill } from "@/comp
 import { useAdminReviewViolationMutation, useBoardDecideViolationMutation, useForceAcceptViolationMutation, useGetViolationFineDefaultQuery, useGetViolationMessagesQuery, useGetViolationsQuery, useRespondToViolationMutation, useSendViolationMessageMutation, useWaiveViolationAfterDiscussionMutation } from "../api/violationsApi";
 import { ViolationFormModal, ViolationTable } from "../components";
 import { useViolationDiscussionRealtime } from "../hooks/useViolationDiscussionRealtime";
+import { FEATURE_REFRESH_EVENT, type RefreshDomain } from "@/services/realtime/useFeatureRefresh";
 import type { Violation, ViolationMessage } from "../types";
 
 const responseOptions = ["Accept", "Discuss with Board", "Extension"];
@@ -81,20 +82,37 @@ export const ViolationsPage: React.FC = () => {
     association_id: associationId,
   }, { skip: Boolean(violationId) });
   const [detailViolation, setDetailViolation] = useState<Violation | null>(null);
+  const loadedDetailId = useRef<string | undefined>(undefined);
   const [isDetailLoading, setIsDetailLoading] = useState(Boolean(violationId));
+  const [detailRefreshVersion, setDetailRefreshVersion] = useState(0);
+
+  useEffect(() => {
+    if (!violationId) return;
+    const refresh = (event: Event) => {
+      if ((event as CustomEvent<RefreshDomain[]>).detail?.includes("Violations")) {
+        setDetailRefreshVersion((version) => version + 1);
+      }
+    };
+    window.addEventListener(FEATURE_REFRESH_EVENT, refresh);
+    return () => window.removeEventListener(FEATURE_REFRESH_EVENT, refresh);
+  }, [violationId]);
 
   useEffect(() => {
     if (!violationId) {
+      loadedDetailId.current = undefined;
       setDetailViolation(null);
       setIsDetailLoading(false);
       return;
     }
 
     let isCurrent = true;
-    setIsDetailLoading(true);
+    if (loadedDetailId.current !== violationId) setIsDetailLoading(true);
     apiClient.get<{ data: Violation }>(`/violations/${violationId}`)
       .then((response) => {
-        if (isCurrent) setDetailViolation(response.data.data);
+        if (isCurrent) {
+          loadedDetailId.current = violationId;
+          setDetailViolation(response.data.data);
+        }
       })
       .catch(() => {
         if (isCurrent) setDetailViolation(null);
@@ -106,7 +124,7 @@ export const ViolationsPage: React.FC = () => {
     return () => {
       isCurrent = false;
     };
-  }, [violationId]);
+  }, [violationId, detailRefreshVersion]);
   const [createOpen, setCreateOpen] = useState(false);
   const [selected, setSelected] = useState<Violation | null>(null);
 

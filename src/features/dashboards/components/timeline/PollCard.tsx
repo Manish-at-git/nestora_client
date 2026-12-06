@@ -57,6 +57,7 @@ export const PollCard: React.FC<PollCardProps> = ({
 
   const hasVoted = Boolean(item.my_votes && item.my_votes.length > 0);
   const showResults = isExpired || hasVoted;
+  const allowsMultipleVotes = Boolean(item.is_multiple_choice && (item.options?.length ?? 0) > 2);
 
   return (
     <div
@@ -99,7 +100,7 @@ export const PollCard: React.FC<PollCardProps> = ({
                       onVote(
                         item.id,
                         opt.id,
-                        item.is_multiple_choice,
+                        allowsMultipleVotes,
                         item.my_votes || []
                       );
                     }
@@ -143,7 +144,7 @@ export const PollCard: React.FC<PollCardProps> = ({
                   onVote(
                     item.id,
                     opt.id,
-                    item.is_multiple_choice,
+                    allowsMultipleVotes,
                     item.my_votes || []
                   )
                 }
@@ -155,7 +156,7 @@ export const PollCard: React.FC<PollCardProps> = ({
               >
                 <div
                   className={`w-5 h-5 rounded-${
-                    item.is_multiple_choice ? "md" : "full"
+                    allowsMultipleVotes ? "md" : "full"
                   } border-2 flex items-center justify-center ${
                     isSelected ? "border-indigo-600 bg-indigo-600" : "border-slate-300"
                   }`}
