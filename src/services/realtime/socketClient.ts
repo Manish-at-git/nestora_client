@@ -1,5 +1,7 @@
 /** Shared browser WebSocket client; feature modules can subscribe without reconnect logic. */
 
+import apiClient from "@/services/api/apiClient";
+
 export interface SocketMessage {
   type: string;
   [key: string]: unknown;
@@ -7,8 +9,25 @@ export interface SocketMessage {
 
 type MessageListener = (message: SocketMessage) => void;
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL as string;
-const socketUrl = `${backendUrl.replace(/\/$/, "").replace(/^http/, "ws")}/api/ws`;
+const backendUrl = (import.meta.env.VITE_BACKEND_URL || "") as string;
+const configuredWsUrl = (import.meta.env.VITE_WS_URL || "") as string;
+const wsOrigin = (configuredWsUrl || backendUrl).replace(/\/$/, "").replace(/^http(s?):/, "ws$1:");
+const baseSocketUrl = `${wsOrigin}/api/ws`;
+const usesCrossOriginWs = Boolean(
+  configuredWsUrl && configuredWsUrl.replace(/\/$/, "") !== backendUrl.replace(/\/$/, "")
+);
+
+async function resolveSocketUrl(): Promise<string> {
+  if (!usesCrossOriginWs) {
+    return baseSocketUrl;
+  }
+  const response = await apiClient.get<{ data?: { token?: string } }>("/ws/token");
+  const token = response.data?.data?.token;
+  if (!token) {
+    throw new Error("Missing WebSocket authentication token");
+  }
+  return `${baseSocketUrl}?token=${encodeURIComponent(token)}`;
+}
 
 class SocketClient {
   private socket: WebSocket | null = null;
@@ -19,30 +38,32 @@ class SocketClient {
     if (this.socket?.readyState === WebSocket.OPEN) return;
     if (this.connection) return this.connection;
 
-    this.connection = new Promise<void>((resolve, reject) => {
-      const socket = new WebSocket(socketUrl);
-      this.socket = socket;
+    this.connection = (async () => {
+      const socketUrl = await resolveSocketUrl();
+      await new Promise<void>((resolve, reject) => {
+        const socket = new WebSocket(socketUrl);
+        this.socket = socket;
 
-      socket.onopen = () => {
-        this.connection = null;
-        resolve();
-      };
-      socket.onmessage = (event) => {
-        try {
-          const message = JSON.parse(event.data) as SocketMessage;
-          this.listeners.forEach((listener) => listener(message));
-        } catch {
-          // Ignore malformed transport messages; domain consumers only receive JSON events.
-        }
-      };
-      socket.onerror = () => {
-        this.connection = null;
-        reject(new Error("Realtime connection failed"));
-      };
-      socket.onclose = () => {
-        this.socket = null;
-        this.connection = null;
-      };
+        socket.onopen = () => {
+          resolve();
+        };
+        socket.onmessage = (event) => {
+          try {
+            const message = JSON.parse(event.data) as SocketMessage;
+            this.listeners.forEach((listener) => listener(message));
+          } catch {
+            // Ignore malformed transport messages; domain consumers only receive JSON events.
+          }
+        };
+        socket.onerror = () => {
+          reject(new Error("Realtime connection failed"));
+        };
+        socket.onclose = () => {
+          this.socket = null;
+        };
+      });
+    })().finally(() => {
+      this.connection = null;
     });
 
     return this.connection;
