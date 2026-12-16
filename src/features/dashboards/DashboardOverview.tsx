@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from "react";
-import { FEATURE_REFRESH_EVENT, type RefreshDomain } from "@/services/realtime/useFeatureRefresh";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 import apiClient from "@/services/api/apiClient";
@@ -143,7 +142,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
   const [postText, setPostText] = useState("");
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
-  const timelineLoadVersion = useRef(0);
   const pendingAttendance = useRef(new Map<string, string>());
   const [loading, setLoading] = useState(true);
   const [offset, setOffset] = useState(0);
@@ -187,15 +185,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   });
   const totalOutstandingDues = calculateOutstandingDues(account, activeViolationFines);
 
-  const fetchTimeline = async (currentOffset: number = 0, refresh = false) => {
-    const version = ++timelineLoadVersion.current;
+  const fetchTimeline = async (currentOffset: number = 0) => {
     try {
-      if (!refresh) setLoading(true);
-      const pageLimit = refresh ? Math.min(offset + limit, 100) : limit;
-      const res = await apiClient.get(`/timeline?limit=${pageLimit}&offset=${currentOffset}`);
-      if (version !== timelineLoadVersion.current) return;
+      setLoading(true);
+      const res = await apiClient.get(`/timeline?limit=${limit}&offset=${currentOffset}`);
       if ((res.data?.success || res.data?.ok) && Array.isArray(res.data.data)) {
-        if (!refresh || offset + limit <= pageLimit) setHasMore(res.data.data.length >= pageLimit);
+        if (res.data.data.length < limit) {
+          setHasMore(false);
+        }
         const visiblePage = (res.data.data as TimelineItem[]).map((item) => {
           const pending = pendingAttendance.current.get(`${item.item_type}:${item.id}`);
           if (!pending) return item;
@@ -204,19 +201,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             : { ...item, my_rsvp_status: pending };
         });
         if (currentOffset === 0) {
-          setTimeline((previous) => {
-            if (refresh && offset + limit > pageLimit) {
-              const ids = new Set(visiblePage.map((item) => `${item.item_type}:${item.id}`));
-              return [...visiblePage, ...previous.slice(pageLimit).filter((item) => !ids.has(`${item.item_type}:${item.id}`))];
-            }
-            return visiblePage;
-          });
+          setTimeline(visiblePage);
         } else {
           setTimeline((prev) => [...prev, ...visiblePage]);
         }
       }
     } catch {
-      if (version !== timelineLoadVersion.current) return;
       // Fallback
       try {
         const [aRes, eRes, pRes] = await Promise.all([
@@ -224,7 +214,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           apiClient.get("/events?scope=upcoming"),
           apiClient.get("/polls"),
         ]);
-        if (version !== timelineLoadVersion.current) return;
         const aList = (aRes.data?.data || aRes.data || []).map((x: any) => ({
           ...x,
           item_type: "announcement" as const,
@@ -242,7 +231,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         toast.error("Failed to load timeline");
       }
     } finally {
-      if (version === timelineLoadVersion.current) setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -250,7 +239,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     try {
       const res = await apiClient.get("/meetings");
       const list = res.data?.data || res.data || [];
-      if (Array.isArray(list)) {
+      if (Array.isArray(list) && list.length > 0) {
         const now = new Date();
         const upcoming = list
           .filter((m: any) => {
@@ -273,8 +262,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     try {
       const res = await apiClient.get("/events?scope=upcoming");
       const list = res.data?.data || res.data || [];
-      if (Array.isArray(list)) {
-        setUpcomingEvent(list[0] || null);
+      if (Array.isArray(list) && list.length > 0) {
+        setUpcomingEvent(list[0]);
       }
     } catch {
       // ignore
@@ -286,19 +275,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     fetchUpcomingMeeting();
     fetchUpcomingEvent();
   }, []);
-
-  useEffect(() => {
-    const refresh = (event: Event) => {
-      const domains = (event as CustomEvent<RefreshDomain[]>).detail || [];
-      if (domains.some((domain) => ["Announcements", "Events", "Polls", "Meetings"].includes(domain))) {
-        void fetchTimeline(0, true);
-      }
-      if (domains.includes("Meetings")) void fetchUpcomingMeeting();
-      if (domains.includes("Events")) void fetchUpcomingEvent();
-    };
-    window.addEventListener(FEATURE_REFRESH_EVENT, refresh);
-    return () => window.removeEventListener(FEATURE_REFRESH_EVENT, refresh);
-  }, [offset]);
 
   const handleLoadMore = () => {
     const nextOffset = offset + limit;

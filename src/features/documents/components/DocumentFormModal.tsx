@@ -57,7 +57,7 @@ const emptyValues = (associationId = ""): DocumentFormValues => ({
   allow_download: true,
   issue_date: "",
   expiry_date: "",
-  reminder_date: "",
+  reminder_before_expiry_days: null,
   status: 2,
   keywords: "",
   remarks: "",
@@ -157,7 +157,8 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
       allow_download: documentToEdit.allow_download !== false,
       issue_date: documentToEdit.issue_date?.slice(0, 10) || "",
       expiry_date: documentToEdit.expiry_date?.slice(0, 10) || "",
-      reminder_date: documentToEdit.reminder_date?.slice(0, 10) || "",
+      reminder_before_expiry_days:
+        documentToEdit.reminder_before_expiry_days ?? null,
       status: getOptionId(STATUS_OPTIONS, documentToEdit.status) || 2,
       keywords: documentToEdit.keywords || "",
       remarks: documentToEdit.remarks || "",
@@ -197,7 +198,8 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
         allow_download: data.allow_download,
         issue_date: data.issue_date || undefined,
         expiry_date: data.expiry_date || undefined,
-        reminder_date: data.reminder_date || null,
+        reminder_before_expiry_days:
+          data.reminder_before_expiry_days ?? null,
         status: getOptionLabel(STATUS_OPTIONS, data.status) || getOptionLabel(STATUS_OPTIONS, 2),
         keywords: data.keywords?.trim() || undefined,
         remarks: data.remarks?.trim() || undefined,
@@ -235,7 +237,6 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
     "category",
     "visibility",
     "expiry_date",
-    "reminder_date",
     "department",
     "related_module",
     "status",
@@ -494,22 +495,14 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
               />
             </FormField>
 
-            <FormField label="Reminder date" error={getFieldError("reminder_date")}>
-              <Controller
-                name="reminder_date"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    value={field.value || ""}
-                    onChange={field.onChange}
-                    onClear={() => field.onChange("")}
-                    isClearable
-                    disabled={isDisabled}
-                    placeholder="Select reminder date..."
-                    valueFormat="yyyy-MM-dd"
-                    error={Boolean(getFieldError("reminder_date"))}
-                  />
-                )}
+            <FormField label="Reminder (days before expiry)">
+              <Input
+                type="number"
+                min={0}
+                disabled={isDisabled}
+                {...register("reminder_before_expiry_days", {
+                  setValueAs: (value) => (value === "" ? null : Number(value)),
+                })}
               />
             </FormField>
           </div>
