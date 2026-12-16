@@ -172,7 +172,10 @@ export const buildDynamicNavItemsFromPermissions = (
       (associationAllowedFeatures !== undefined && !planFeatureIds.has(permission.feature_id || "")));
 
   const allowed = permissions.filter(
-    (p) => Boolean(p.can_view) && Number(p.sidebar_order ?? 0) > 0
+    (p) =>
+      Boolean(p.can_view) &&
+      Number(p.sidebar_order ?? 0) > 0 &&
+      p.feature_code !== FEATURES.NEW_DELIVERY.FEATURE_CODE
   );
 
   if (allowed.length === 0) return [];

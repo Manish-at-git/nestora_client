@@ -188,10 +188,108 @@ export const visitorManagementApi = baseApi.injectEndpoints({
     getActiveDeliveries: builder.query<{ deliveries: DeliveryRow[] }, void>({
       query: () => ({ url: "/security/deliveries/active", method: "GET" }),
       transformResponse: (response: Envelope<{ deliveries: DeliveryRow[] }>) => unwrap(response),
+      providesTags: [{ type: "Visitors", id: "DELIVERY_LIST" }],
     }),
     getDeliveryHistory: builder.query<{ deliveries: DeliveryRow[] }, void>({
       query: () => ({ url: "/security/deliveries/history", method: "GET" }),
       transformResponse: (response: Envelope<{ deliveries: DeliveryRow[] }>) => unwrap(response),
+      providesTags: [{ type: "Visitors", id: "DELIVERY_LIST" }],
+    }),
+    createDelivery: builder.mutation<{ id: string }, {
+      unit_id: string;
+      delivery_type: "Courier" | "Food" | "Parcel" | "Other";
+      company_name: string;
+      delivery_person_name?: string;
+      mobile?: string;
+      gate?: string;
+      status: "Inside Premises" | "Collected at Gate";
+      package_photo_url?: string;
+    }>({
+      query: (data) => ({ url: "/security/deliveries", method: "POST", data }),
+      transformResponse: (response: Envelope<{ id: string }>) => unwrap(response),
+      invalidatesTags: [
+        { type: "Visitors", id: "DELIVERY_LIST" },
+        { type: "Visitors", id: "DELIVERY_REQUESTS" },
+        { type: "Visitors", id: "DELIVERY_REQUEST_HISTORY" },
+      ],
+    }),
+    getSecurityDeliveryRequests: builder.query<{ requests: DeliveryRow[] }, void>({
+      query: () => ({ url: "/security/deliveries/requests", method: "GET" }),
+      transformResponse: (response: Envelope<{ requests: DeliveryRow[] }>) => unwrap(response),
+      providesTags: [{ type: "Visitors", id: "DELIVERY_REQUESTS" }],
+    }),
+    getDeliveryStatus: builder.query<DeliveryRow, string>({
+      query: (deliveryId) => ({ url: `/security/deliveries/status/${deliveryId}`, method: "GET" }),
+      transformResponse: unwrap,
+    }),
+    checkInDelivery: builder.mutation<
+      { id?: string },
+      { deliveryId: string; handling_preference?: "Inside Premises" | "Collected at Gate"; package_photo_url?: string }
+    >({
+      query: ({ deliveryId, ...data }) => ({
+        url: `/security/deliveries/${deliveryId}/check-in`,
+        method: "POST",
+        data,
+      }),
+      transformResponse: unwrap,
+      invalidatesTags: [
+        { type: "Visitors", id: "DELIVERY_LIST" },
+        { type: "Visitors", id: "DELIVERY_REQUESTS" },
+        { type: "Visitors", id: "DELIVERY_REQUEST_HISTORY" },
+        { type: "Visitors", id: "RESIDENT_DELIVERIES" },
+        { type: "Visitors", id: "RESIDENT_DELIVERY_REQUEST_HISTORY" },
+      ],
+    }),
+    getSecurityDeliveryRequestHistory: builder.query<{ requests: DeliveryRow[] }, void>({
+      query: () => ({ url: "/security/deliveries/requests/history", method: "GET" }),
+      transformResponse: (response: Envelope<{ requests: DeliveryRow[] }>) => unwrap(response),
+      providesTags: [{ type: "Visitors", id: "DELIVERY_REQUEST_HISTORY" }],
+    }),
+    getResidentPendingDeliveries: builder.query<{ requests: DeliveryRow[] }, void>({
+      query: () => ({ url: "/resident/deliveries/pending", method: "GET" }),
+      transformResponse: (response: Envelope<{ requests: DeliveryRow[] }>) => unwrap(response),
+      providesTags: [{ type: "Visitors", id: "RESIDENT_PENDING_DELIVERIES" }],
+    }),
+    approveDeliveryRequest: builder.mutation<{ id?: string }, string>({
+      query: (deliveryId) => ({ url: `/resident/deliveries/${deliveryId}/approve`, method: "POST" }),
+      transformResponse: unwrap,
+      invalidatesTags: [
+        { type: "Visitors", id: "RESIDENT_PENDING_DELIVERIES" },
+        { type: "Visitors", id: "DELIVERY_REQUESTS" },
+        { type: "Visitors", id: "DELIVERY_REQUEST_HISTORY" },
+        { type: "Visitors", id: "RESIDENT_DELIVERY_REQUEST_HISTORY" },
+      ],
+    }),
+    rejectDeliveryRequest: builder.mutation<{ id?: string }, string>({
+      query: (deliveryId) => ({ url: `/resident/deliveries/${deliveryId}/reject`, method: "POST" }),
+      transformResponse: unwrap,
+      invalidatesTags: [
+        { type: "Visitors", id: "RESIDENT_PENDING_DELIVERIES" },
+        { type: "Visitors", id: "DELIVERY_REQUESTS" },
+        { type: "Visitors", id: "DELIVERY_REQUEST_HISTORY" },
+        { type: "Visitors", id: "RESIDENT_DELIVERY_REQUEST_HISTORY" },
+      ],
+    }),
+    getResidentDeliveries: builder.query<{ deliveries: DeliveryRow[] }, void>({
+      query: () => ({ url: "/resident/deliveries", method: "GET" }),
+      transformResponse: (response: Envelope<{ deliveries: DeliveryRow[] }>) => unwrap(response),
+      providesTags: [{ type: "Visitors", id: "RESIDENT_DELIVERIES" }],
+    }),
+    getResidentDeliveryRequestHistory: builder.query<{ requests: DeliveryRow[] }, void>({
+      query: () => ({ url: "/resident/deliveries/requests/history", method: "GET" }),
+      transformResponse: (response: Envelope<{ requests: DeliveryRow[] }>) => unwrap(response),
+      providesTags: [{ type: "Visitors", id: "RESIDENT_DELIVERY_REQUEST_HISTORY" }],
+    }),
+    getSecurityVehicles: builder.query<{ vehicles: Array<{
+      id: string;
+      vehicle_type: string;
+      registration_number: string;
+      homeowner_name?: string | null;
+      unit_number?: string | null;
+      block_name?: string | null;
+    }> }, void>({
+      query: () => ({ url: "/security/vehicles", method: "GET" }),
+      transformResponse: unwrap,
     }),
     completeDelivery: builder.mutation<{ id?: string }, string>({
       query: (deliveryId) => ({ url: `/security/deliveries/${deliveryId}/complete`, method: "POST" }),
@@ -226,5 +324,16 @@ export const {
   useCheckOutWalkInVisitorMutation,
   useGetActiveDeliveriesQuery,
   useGetDeliveryHistoryQuery,
+  useCreateDeliveryMutation,
+  useGetSecurityDeliveryRequestsQuery,
+  useGetDeliveryStatusQuery,
+  useCheckInDeliveryMutation,
+  useGetSecurityDeliveryRequestHistoryQuery,
+  useGetResidentPendingDeliveriesQuery,
+  useApproveDeliveryRequestMutation,
+  useRejectDeliveryRequestMutation,
+  useGetResidentDeliveriesQuery,
+  useGetResidentDeliveryRequestHistoryQuery,
+  useGetSecurityVehiclesQuery,
   useCompleteDeliveryMutation,
 } = visitorManagementApi;

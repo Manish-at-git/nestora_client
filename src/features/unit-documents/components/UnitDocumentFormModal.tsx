@@ -8,6 +8,7 @@ import {
   FormModal,
 } from "@/components/common";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -54,6 +55,7 @@ const emptyValues = (associationId = ""): UnitDocumentFormValues => ({
   file_url: "",
   file_type: "",
   file_size_kb: null,
+  reminder_date: "",
   is_visible_to_board: false,
 });
 
@@ -151,6 +153,7 @@ export const UnitDocumentFormModal: React.FC<
       file_url: documentToEdit.file_url || "",
       file_type: documentToEdit.file_type || "",
       file_size_kb: documentToEdit.file_size_kb ?? null,
+      reminder_date: documentToEdit.reminder_date || "",
       is_visible_to_board: documentToEdit.is_visible_to_board,
     });
   }, [documentToEdit, isOpen, reset, selectedAssociationId]);
@@ -195,6 +198,7 @@ export const UnitDocumentFormModal: React.FC<
         name: data.name.trim(),
         type: documentType,
         description: data.description?.trim() || undefined,
+        reminder_date: data.reminder_date || null,
         is_visible_to_board: data.is_visible_to_board,
       };
 
@@ -232,6 +236,7 @@ export const UnitDocumentFormModal: React.FC<
     "name",
     "type_id",
     "description",
+    "reminder_date",
     "is_visible_to_board",
     "file_url",
   ];
@@ -394,6 +399,25 @@ export const UnitDocumentFormModal: React.FC<
               disabled={isDisabled}
               error={Boolean(getFieldError("description"))}
               {...register("description")}
+            />
+          </FormField>
+
+          <FormField label="Reminder date" error={getFieldError("reminder_date")}>
+            <Controller
+              name="reminder_date"
+              control={control}
+              render={({ field }) => (
+                <DatePicker
+                  value={field.value || ""}
+                  onChange={field.onChange}
+                  onClear={() => field.onChange("")}
+                  isClearable
+                  disabled={isDisabled}
+                  placeholder="Select reminder date"
+                  valueFormat="yyyy-MM-dd"
+                  error={Boolean(getFieldError("reminder_date"))}
+                />
+              )}
             />
           </FormField>
 

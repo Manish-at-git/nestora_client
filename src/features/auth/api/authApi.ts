@@ -13,6 +13,7 @@ export interface UserDetailsResponse {
   email: string;
   contact_number: string;
   address: string;
+  association_name?: string | null;
   role?: string;
   association_id?: string;
 }

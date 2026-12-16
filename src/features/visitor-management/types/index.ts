@@ -120,6 +120,14 @@ export interface WalkInVisitorPayload {
   notes?: string;
 }
 
+export type DeliveryStatus =
+  | "Pending"
+  | "Approved"
+  | "Denied"
+  | "Inside Premises"
+  | "Collected at Gate"
+  | "Completed";
+
 export interface DeliveryRow {
   id: string;
   unit_id: string;
@@ -129,7 +137,11 @@ export interface DeliveryRow {
   company_name?: string | null;
   delivery_person_name?: string | null;
   mobile?: string | null;
-  status: string;
-  check_in?: string;
+  status: DeliveryStatus | string;
+  handling_preference?: "Inside Premises" | "Collected at Gate" | string | null;
+  check_in?: string | null;
   check_out?: string | null;
+  created_at?: string | null;
+  gate?: string | null;
+  package_photo_url?: string | null;
 }

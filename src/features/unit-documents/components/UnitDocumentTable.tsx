@@ -131,6 +131,17 @@ export const UnitDocumentTable: React.FC<UnitDocumentTableProps> = ({
           </span>
         ),
       },
+      {
+        key: "reminder_date",
+        header: "Reminder date",
+        sortable: true,
+        width: "130px",
+        render: (row) => (
+          <span className="text-xs text-slate-600">
+            {row.reminder_date ? new Date(`${row.reminder_date}T00:00:00`).toLocaleDateString() : "—"}
+          </span>
+        ),
+      },
     ];
 
     if (isAdmin) {

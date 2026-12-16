@@ -81,6 +81,15 @@ export interface StaffAttendance {
   remarks?: string | null;
 }
 
+export interface StaffAttendanceCandidate {
+  id: string;
+  staff_name: string;
+  staff_code: string;
+  designation: string;
+  association_id: string;
+  association_name: string;
+}
+
 export interface StaffScanResponse {
   action: "checked_in" | "checked_out";
   attendance: StaffAttendance;

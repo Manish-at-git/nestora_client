@@ -32,6 +32,10 @@ import { SubscriptionsPage } from "@/features/subscriptions";
 import { AssociationsPage } from "@/features/associations";
 import { EmployeesPage } from "@/features/employees";
 import { StaffAttendanceReportPage, StaffPage } from "@/features/staff";
+import { StaffActiveInsidePage } from "@/features/staff/pages/StaffActiveInsidePage";
+import { StaffAttendancePage } from "@/features/staff/pages/StaffAttendancePage";
+import { VehicleSearchPage } from "@/features/visitor-management/pages/SecurityGatePages";
+import { CheckInOutPage } from "@/features/visitor-management/pages/CheckInOutPage";
 import { UsersPage } from "@/features/users";
 import { VendorsPage } from "@/features/vendors";
 import { BankPage } from "@/features/bank";
@@ -60,6 +64,8 @@ import {
   GateConsolePage,
   VisitorHistoryPage,
   VisitorManagementLandingPage,
+  DeliveryLandingPage,
+  DeliveryApprovalsPage,
 } from "@/features/visitor-management";
 import { ROLE_CODE } from "@/constants/roleCodes";
 import { FEATURES, LEGACY_FEATURE_PATHS } from "@/constants/featureCodes";
@@ -434,18 +440,21 @@ export const protectedAppRoutes: AppRoute[] = [
     element: <VisitorHistoryPage />,
   },
   {
+    path: FEATURES.CHECK_IN_OUT.FEATURE_PATH,
+    element: <CheckInOutPage />,
+    allowedRoles: [ROLE_CODE.SECURITY],
+  },
+  {
     path: FEATURES.DELIVERY.FEATURE_PATH,
-    element: <VisitorOperationsPage mode="delivery" />,
+    element: <DeliveryLandingPage />,
   },
   {
     path: FEATURES.NEW_DELIVERY.FEATURE_PATH,
-    element: (
-      <ModulePlaceholder
-        moduleName="delivery"
-        title="Log New Delivery"
-        description="Accept parcel from courier and notify resident."
-      />
-    ),
+    element: <Navigate to={`${FEATURES.ACTIVE_DELIVERIES.FEATURE_PATH}?new=1`} replace />,
+  },
+  {
+    path: FEATURES.DELIVERY_APPROVALS.FEATURE_PATH,
+    element: <DeliveryApprovalsPage />,
   },
   {
     path: FEATURES.ACTIVE_DELIVERIES.FEATURE_PATH,
@@ -466,7 +475,19 @@ export const protectedAppRoutes: AppRoute[] = [
     ),
   },
   {
+    path: FEATURES.VEHICLE_SEARCH.FEATURE_PATH,
+    element: <VehicleSearchPage />,
+  },
+  {
     path: FEATURES.STAFF_ENTRY.FEATURE_PATH,
+    element: <StaffActiveInsidePage />,
+  },
+  {
+    path: FEATURES.STAFF_ATTENDANCE.FEATURE_PATH,
+    element: <StaffAttendancePage />,
+  },
+  {
+    path: FEATURES.STAFF.FEATURE_PATH,
     element: <StaffPage />,
   },
   {

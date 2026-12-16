@@ -16,7 +16,7 @@ export interface DocumentRecord {
   allow_download?: boolean;
   issue_date?: string | null;
   expiry_date?: string | null;
-  reminder_before_expiry_days?: number | null;
+  reminder_date?: string | null;
   status?: string | null;
   keywords?: string | null;
   remarks?: string | null;
@@ -39,7 +39,7 @@ export interface DocumentPayload {
   allow_download?: boolean;
   issue_date?: string;
   expiry_date?: string;
-  reminder_before_expiry_days?: number | null;
+  reminder_date?: string | null;
   status?: string;
   keywords?: string;
   remarks?: string;

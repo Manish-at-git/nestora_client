@@ -21,7 +21,7 @@ export const documentSchema = z
     allow_download: z.boolean(),
     issue_date: z.string().optional(),
     expiry_date: z.string().optional(),
-    reminder_before_expiry_days: z.number().nullable().optional(),
+    reminder_date: z.string().optional(),
     status: z.number(),
     keywords: z.string().trim().max(300, "Keywords cannot exceed 300 characters").optional(),
     remarks: z.string().trim().max(1000, "Remarks cannot exceed 1000 characters").optional(),

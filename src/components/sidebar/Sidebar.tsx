@@ -90,6 +90,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const displayName = profile?.name || account?.name || account?.email?.split("@")[0] || "User";
 
+  const allNavPaths = React.useMemo(() => {
+    const paths: string[] = [];
+    for (const item of navItems) {
+      if (item.path) paths.push(item.path);
+      if (item.subItems) {
+        for (const sub of item.subItems) {
+          if (sub.path) paths.push(sub.path);
+        }
+      }
+    }
+    return paths;
+  }, [navItems]);
+
   const isNavActive = (itemPath?: string, itemKey?: string): boolean => {
     if (activeTab && activeTab === itemKey) return true;
     if (!itemPath) return false;
@@ -102,9 +115,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ) {
       return location.pathname === itemPath;
     }
-    return (
-      location.pathname === itemPath ||
-      (itemPath !== "/" && location.pathname.startsWith(`${itemPath}/`))
+    if (location.pathname === itemPath) return true;
+    if (itemPath === "/" || !location.pathname.startsWith(`${itemPath}/`)) {
+      return false;
+    }
+    // Avoid highlighting a parent/sibling route when a more specific nav item matches.
+    return !allNavPaths.some(
+      (otherPath) =>
+        otherPath !== itemPath &&
+        otherPath.length > itemPath.length &&
+        (location.pathname === otherPath || location.pathname.startsWith(`${otherPath}/`)),
     );
   };
 

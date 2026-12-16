@@ -235,6 +235,11 @@ export const FEATURES = {
     FEATURE_PATH: "/visitor-management/history",
     FEATURE_LABEL: "Visitor History",
   },
+  CHECK_IN_OUT: {
+    FEATURE_CODE: "check_in_out",
+    FEATURE_PATH: "/check-in-out",
+    FEATURE_LABEL: "Check in & Check out",
+  },
   DELIVERY: {
     FEATURE_CODE: "delivery",
     FEATURE_PATH: "/deliveries",
@@ -250,6 +255,11 @@ export const FEATURES = {
     FEATURE_PATH: "/deliveries/active",
     FEATURE_LABEL: "Active Deliveries",
   },
+  DELIVERY_APPROVALS: {
+    FEATURE_CODE: "delivery_approvals",
+    FEATURE_PATH: "/deliveries/approvals",
+    FEATURE_LABEL: "Delivery Approvals",
+  },
   DELIVERY_HISTORY: {
     FEATURE_CODE: "delivery_history",
     FEATURE_PATH: "/deliveries/history",
@@ -260,10 +270,25 @@ export const FEATURES = {
     FEATURE_PATH: "/vehicles",
     FEATURE_LABEL: "Vehicles",
   },
+  VEHICLE_SEARCH: {
+    FEATURE_CODE: "search_verify",
+    FEATURE_PATH: "/vehicles/search",
+    FEATURE_LABEL: "Vehicle Search",
+  },
   STAFF_ENTRY: {
     FEATURE_CODE: "staff_entry",
-    FEATURE_PATH: "/staff",
-    FEATURE_LABEL: "Staff",
+    FEATURE_PATH: "/staff/active",
+    FEATURE_LABEL: "Staff Entry",
+  },
+  ACTIVE_INSIDE: {
+    FEATURE_CODE: "active_inside",
+    FEATURE_PATH: "/staff/active",
+    FEATURE_LABEL: "Active Staff",
+  },
+  STAFF_ATTENDANCE: {
+    FEATURE_CODE: "staff_attendance",
+    FEATURE_PATH: "/staff/attendance",
+    FEATURE_LABEL: "Staff Attendance",
   },
   INCIDENTS: {
     FEATURE_CODE: "incidents",

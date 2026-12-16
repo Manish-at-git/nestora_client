@@ -28,6 +28,9 @@ export function StaffPage() {
 
   usePageHeader({ title: "Staff", description: "Manage daily association workers, their permanent QR passes, and attendance." });
 
+  if (account?.role_code === ROLE_CODE.SECURITY) {
+    return <AccessRestricted moduleName="Staff Directory" showAction />;
+  }
   if (!isPermissionLoading && !canView) return <AccessRestricted moduleName="Staff" showAction />;
 
   return <div className="space-y-5">

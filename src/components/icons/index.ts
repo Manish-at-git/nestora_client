@@ -125,6 +125,7 @@ export const Icons = {
   Smile: LucideIcons.Smile,
   LogOut: LucideIcons.LogOut,
   LogIn: LucideIcons.LogIn,
+  ArrowLeftRight: LucideIcons.ArrowLeftRight,
   MoreHorizontal: LucideIcons.MoreHorizontal,
   Refresh: LucideIcons.RefreshCw,
   AlertCircle: LucideIcons.AlertCircle,

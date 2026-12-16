@@ -48,6 +48,12 @@ export const VerifyDetailsPage: React.FC = () => {
     return <UpdateRequestForm code={code} back={() => setCorrecting(false)} />;
   }
 
+  const address = details?.address?.trim() || "";
+  const associationName = details?.association_name?.trim() || "";
+  const displayAddress = associationName && !address.toLowerCase().includes(associationName.toLowerCase())
+    ? [associationName, address].filter(Boolean).join(", ")
+    : address || associationName || "Not provided";
+
   return (
     <div className="min-h-screen flex items-center justify-center px-6 py-16">
       <div className="w-full max-w-3xl">
@@ -89,7 +95,7 @@ export const VerifyDetailsPage: React.FC = () => {
                 <MapPin size={12} /> Address
               </p>
               <p className="text-[17px] leading-relaxed" data-testid="verify-address">
-                {details?.address}
+                {displayAddress}
               </p>
             </div>
           </div>
