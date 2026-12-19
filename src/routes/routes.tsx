@@ -11,8 +11,9 @@ import {
   ResetPasswordPage,
 } from "@/features/auth";
 import { RoleDashboardRouter } from "./RoleDashboardRouter";
+import { ContactPage } from "@/features/landing";
 import { AnnouncementsPage } from "@/features/announcements";
-import { EventsPage, EventPassPage } from "@/features/events";
+import { EventsPage, EventPassPage, EventPassReportPage } from "@/features/events";
 import { PollsPage } from "@/features/polls";
 import { BoardMembersPage } from "@/features/board-members";
 import { CommitteesPage } from "@/features/committees";
@@ -37,6 +38,7 @@ import { StaffAttendancePage } from "@/features/staff/pages/StaffAttendancePage"
 import { VehicleSearchPage } from "@/features/visitor-management/pages/SecurityGatePages";
 import { CheckInOutPage } from "@/features/visitor-management/pages/CheckInOutPage";
 import { UsersPage } from "@/features/users";
+import { MemberDirectoryPage } from "@/features/member-directory";
 import { VendorsPage } from "@/features/vendors";
 import { BankPage } from "@/features/bank";
 import { EmailTemplatesPage } from "@/features/email-templates";
@@ -87,10 +89,18 @@ export const publicRoutes: AppRoute[] = [
   },
   {
     path: FEATURES.ROOT.FEATURE_PATH,
-    element: <RoleRedirect />,
+    element: <RoleRedirect showLanding />,
+  },
+  {
+    path: FEATURES.CONTACT.FEATURE_PATH,
+    element: <ContactPage />,
   },
   {
     path: FEATURES.LOGIN.FEATURE_PATH,
+    element: <RoleRedirect />,
+  },
+  {
+    path: "/signup",
     element: <RoleRedirect />,
   },
   {
@@ -146,6 +156,10 @@ export const protectedAppRoutes: AppRoute[] = [
   {
     path: FEATURES.EVENTS.FEATURE_PATH,
     element: <EventsPage />,
+  },
+  {
+    path: FEATURES.EVENT_PASSES_REPORT.FEATURE_PATH,
+    element: <EventPassReportPage />,
   },
   {
     path: FEATURES.POLLS.FEATURE_PATH,
@@ -353,6 +367,15 @@ export const protectedAppRoutes: AppRoute[] = [
   {
     path: FEATURES.USERS.FEATURE_PATH,
     element: <UsersPage />,
+  },
+  {
+    path: FEATURES.MEMBER_DIRECTORY.FEATURE_PATH,
+    element: <MemberDirectoryPage />,
+    allowedRoles: [
+      ROLE_CODE.SUPER_ADMIN,
+      ROLE_CODE.ADMIN,
+      ROLE_CODE.BOARD_MEMBER,
+    ],
   },
   {
     path: FEATURES.VENDORS.FEATURE_PATH,

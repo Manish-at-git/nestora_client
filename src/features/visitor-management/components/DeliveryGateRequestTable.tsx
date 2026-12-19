@@ -1,10 +1,19 @@
 import React, { useState } from "react";
-import { LogIn } from "lucide-react";
+import { Camera, LogIn } from "lucide-react";
 import { toast } from "sonner";
-import { ConfirmDialog, DataTable, StatusPill, type Column } from "@/components/common";
+import {
+  ConfirmDialog,
+  DataTable,
+  FileUploadZone,
+  FormField,
+  FormModal,
+  StatusPill,
+  type Column,
+} from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { resolveMediaUrl } from "@/lib/cloudUploader";
+import { resolveMediaUrl, uploadMediaAsset } from "@/lib/cloudUploader";
 import { useCheckInDeliveryMutation } from "../api";
+import { CameraCaptureModal, isCameraSupported } from "./CameraCaptureModal";
 import type { DeliveryRow } from "../types";
 
 interface DeliveryGateRequestTableProps {
@@ -26,25 +35,47 @@ export const DeliveryGateRequestTable: React.FC<DeliveryGateRequestTableProps> =
   isLoading,
 }) => {
   const [selectedRequest, setSelectedRequest] = useState<DeliveryRow | null>(null);
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [photoError, setPhotoError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [checkInDelivery, checkInState] = useCheckInDeliveryMutation();
+
+  const isGateCollection = selectedRequest?.handling_preference === "Collected at Gate";
+
+  const openActionModal = (request: DeliveryRow) => {
+    setSelectedRequest(request);
+    setPhotoUrl(request.package_photo_url || "");
+    setPhotoError("");
+  };
+
+  const closeActionModal = () => {
+    if (checkInState.isLoading || uploading) return;
+    setSelectedRequest(null);
+    setPhotoUrl("");
+    setPhotoError("");
+  };
 
   const confirmCheckIn = async () => {
     if (!selectedRequest) return;
+    if (isGateCollection && !photoUrl) {
+      setPhotoError("Add a package photo");
+      return;
+    }
     try {
       await checkInDelivery({
         deliveryId: selectedRequest.id,
-        handling_preference:
-          selectedRequest.handling_preference === "Collected at Gate"
-            ? "Collected at Gate"
-            : "Inside Premises",
-        package_photo_url: selectedRequest.package_photo_url || undefined,
+        handling_preference: isGateCollection ? "Collected at Gate" : "Inside Premises",
+        package_photo_url: isGateCollection ? photoUrl : undefined,
       }).unwrap();
       toast.success(
-        selectedRequest.handling_preference === "Collected at Gate"
+        isGateCollection
           ? "Package recorded as collected at gate"
           : `${selectedRequest.company_name || "Delivery"} checked in`,
       );
       setSelectedRequest(null);
+      setPhotoUrl("");
+      setPhotoError("");
     } catch (error: any) {
       toast.error(error?.data?.detail || "Unable to check in this delivery");
     }
@@ -88,7 +119,11 @@ export const DeliveryGateRequestTable: React.FC<DeliveryGateRequestTableProps> =
       width: "14%",
       render: (request) => (
         <span className="text-xs text-slate-600">
-          {request.handling_preference === "Collected at Gate" ? "Keep at gate" : "Allow inside"}
+          {request.status === "Pending"
+            ? "Awaiting HO"
+            : request.handling_preference === "Collected at Gate"
+              ? "Keep at gate"
+              : "Allow inside"}
         </span>
       ),
     },
@@ -137,7 +172,7 @@ export const DeliveryGateRequestTable: React.FC<DeliveryGateRequestTableProps> =
       render: (request) => (
         <div className="flex justify-end">
           {request.status === "Approved" ? (
-            <Button type="button" size="sm" onClick={() => setSelectedRequest(request)}>
+            <Button type="button" size="sm" onClick={() => openActionModal(request)}>
               <LogIn size={14} />{" "}
               {request.handling_preference === "Collected at Gate" ? "Keep at Gate" : "Check In"}
             </Button>
@@ -175,25 +210,100 @@ export const DeliveryGateRequestTable: React.FC<DeliveryGateRequestTableProps> =
         emptyMessage="Submitted delivery approval requests will appear here until they are checked in."
       />
       <ConfirmDialog
-        isOpen={Boolean(selectedRequest)}
-        onClose={() => setSelectedRequest(null)}
+        isOpen={Boolean(selectedRequest) && !isGateCollection}
+        onClose={closeActionModal}
         onConfirm={confirmCheckIn}
-        title={
-          selectedRequest?.handling_preference === "Collected at Gate"
-            ? "Record Gate Collection"
-            : "Check In Delivery"
-        }
+        title="Check In Delivery"
         description={
           selectedRequest
             ? `Proceed with ${selectedRequest.company_name || "delivery"} for Unit ${selectedRequest.unit_number || "—"}?`
             : undefined
         }
-        confirmText={
-          selectedRequest?.handling_preference === "Collected at Gate"
-            ? "Keep at Gate"
-            : "Check In"
-        }
+        confirmText="Check In"
         isLoading={checkInState.isLoading}
+      />
+      <FormModal
+        isOpen={Boolean(selectedRequest) && isGateCollection}
+        onClose={closeActionModal}
+        title="Record Gate Collection"
+        description={
+          selectedRequest
+            ? `Upload or capture a photo of the ${selectedRequest.company_name || "delivery"} package for Unit ${selectedRequest.unit_number || "—"}.`
+            : undefined
+        }
+        onSubmit={() => void confirmCheckIn()}
+        isSubmitting={checkInState.isLoading}
+        submitText="Keep at Gate"
+        loadingText="Saving..."
+        submitDisabled={uploading || checkInState.isLoading}
+        cancelText="Cancel"
+        onCancel={closeActionModal}
+        preventOutsideClose={uploading || checkInState.isLoading}
+      >
+        <FormField
+          label="Package photo"
+          required
+          error={photoError}
+          helperText="Take a photo with the camera or choose an image of the package."
+        >
+          <div className="space-y-2.5">
+            {isCameraSupported() && (
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={uploading || checkInState.isLoading}
+                  onClick={() => setIsCameraOpen(true)}
+                >
+                  <Camera size={15} /> Open Camera
+                </Button>
+              </div>
+            )}
+            <FileUploadZone
+              value={photoUrl}
+              onChange={(url) => {
+                setPhotoUrl(url);
+                setPhotoError("");
+              }}
+              onUpload={async (file) => {
+                const result = await uploadMediaAsset(file);
+                if (!result.ok || !result.url) throw new Error("Unable to upload package photo");
+                return result.url;
+              }}
+              onUploadingChange={setUploading}
+              onError={(message) => {
+                if (message) setPhotoUrl("");
+              }}
+              accept="image/*"
+              maxSizeMB={10}
+              label="Upload package photo"
+              disabled={checkInState.isLoading}
+            />
+          </div>
+        </FormField>
+      </FormModal>
+      <CameraCaptureModal
+        isOpen={isCameraOpen}
+        onClose={() => setIsCameraOpen(false)}
+        isUploading={uploading}
+        onCapture={async (file) => {
+          setUploading(true);
+          try {
+            const result = await uploadMediaAsset(file);
+            if (!result.ok || !result.url) {
+              toast.error("Unable to upload package photo");
+              return;
+            }
+            setPhotoUrl(result.url);
+            setPhotoError("");
+            toast.success("Package photo captured");
+          } catch {
+            toast.error("Unable to upload package photo");
+          } finally {
+            setUploading(false);
+          }
+        }}
       />
     </>
   );

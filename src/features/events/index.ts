@@ -8,3 +8,4 @@ export * from "./components/EventOverviewModal";
 export * from "./components/RsvpControl";
 export * from "./components/EventPassActions";
 export * from "./pages/EventPassPage";
+export * from "./pages/EventPassReportPage";

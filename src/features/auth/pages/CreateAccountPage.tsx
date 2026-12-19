@@ -35,7 +35,7 @@ export const CreateAccountPage: React.FC = () => {
   useEffect(() => {
     const c = sessionStorage.getItem("nestora_code");
     if (!c) {
-      navigate("/");
+      navigate("/login");
       return;
     }
     setCode(c);

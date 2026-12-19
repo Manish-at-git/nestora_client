@@ -175,7 +175,8 @@ export const buildDynamicNavItemsFromPermissions = (
     (p) =>
       Boolean(p.can_view) &&
       Number(p.sidebar_order ?? 0) > 0 &&
-      p.feature_code !== FEATURES.NEW_DELIVERY.FEATURE_CODE
+      p.feature_code !== FEATURES.NEW_DELIVERY.FEATURE_CODE &&
+      p.feature_code !== "qr_scanner"
   );
 
   if (allowed.length === 0) return [];

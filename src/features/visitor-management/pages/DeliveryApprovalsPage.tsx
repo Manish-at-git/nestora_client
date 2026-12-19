@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Check, X } from "lucide-react";
+import { Check, PackageCheck } from "lucide-react";
 import { toast } from "sonner";
 import { AccessRestricted, DataTable, LoadingSpinner, type Column } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,6 @@ import { listenSocketMessage } from "@/services/realtime";
 import {
   useApproveDeliveryRequestMutation,
   useGetResidentPendingDeliveriesQuery,
-  useRejectDeliveryRequestMutation,
 } from "../api";
 import type { DeliveryRow } from "../types";
 
@@ -30,11 +29,10 @@ export const DeliveryApprovalsPage: React.FC = () => {
     skip: !isResident || !canView,
   });
   const [approve, approveState] = useApproveDeliveryRequestMutation();
-  const [reject, rejectState] = useRejectDeliveryRequestMutation();
 
   usePageHeader({
     title: "Delivery Approvals",
-    description: "Approve or reject incoming deliveries waiting at the gate for your unit.",
+    description: "Decide whether incoming deliveries at the gate should be allowed inside or kept at the gate.",
   });
 
   useEffect(() => {
@@ -60,15 +58,17 @@ export const DeliveryApprovalsPage: React.FC = () => {
     return <AccessRestricted moduleName="Delivery Approvals" showAction />;
   }
 
-  const processRequest = async (deliveryId: string, accepted: boolean) => {
+  const processRequest = async (
+    deliveryId: string,
+    handlingPreference: "Inside Premises" | "Collected at Gate",
+  ) => {
     try {
-      if (accepted) {
-        await approve(deliveryId).unwrap();
-        toast.success("Delivery approved");
-      } else {
-        await reject(deliveryId).unwrap();
-        toast.success("Delivery rejected");
-      }
+      await approve({ deliveryId, handling_preference: handlingPreference }).unwrap();
+      toast.success(
+        handlingPreference === "Collected at Gate"
+          ? "Delivery set to keep at gate"
+          : "Delivery allowed inside",
+      );
     } catch (error: any) {
       toast.error(error?.data?.detail || "Unable to process the delivery request");
     }
@@ -102,17 +102,9 @@ export const DeliveryApprovalsPage: React.FC = () => {
       ),
     },
     {
-      key: "handling_preference",
-      header: "Requested Handling",
-      width: "16%",
-      sortable: false,
-      render: (request) =>
-        request.handling_preference === "Collected at Gate" ? "Keep at gate" : "Allow inside",
-    },
-    {
       key: "package_photo_url",
       header: "Photo",
-      width: "10%",
+      width: "12%",
       sortable: false,
       render: (request) =>
         request.package_photo_url ? (
@@ -147,19 +139,19 @@ export const DeliveryApprovalsPage: React.FC = () => {
           <Button
             type="button"
             size="sm"
-            disabled={approveState.isLoading || rejectState.isLoading}
-            onClick={() => processRequest(request.id, true)}
+            disabled={approveState.isLoading}
+            onClick={() => processRequest(request.id, "Inside Premises")}
           >
-            <Check size={14} /> Approve
+            <Check size={14} /> Allow inside
           </Button>
           <Button
             type="button"
             size="sm"
             variant="outline"
-            disabled={approveState.isLoading || rejectState.isLoading}
-            onClick={() => processRequest(request.id, false)}
+            disabled={approveState.isLoading}
+            onClick={() => processRequest(request.id, "Collected at Gate")}
           >
-            <X size={14} /> Reject
+            <PackageCheck size={14} /> Keep at gate
           </Button>
         </div>
       ),

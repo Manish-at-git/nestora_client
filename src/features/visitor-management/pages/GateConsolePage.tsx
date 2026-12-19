@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TimePicker } from "@/components/ui/time-picker";
 import { isVisitorOperationsRole } from "@/constants/roleCodes";
 import { useAuth } from "@/context/AuthContext";
 import { usePageHeader } from "@/hooks/usePageHeader";
@@ -31,6 +32,7 @@ export const GateConsolePage: React.FC = () => {
   const [visitorType, setVisitorType] = useState("");
   const [purpose, setPurpose] = useState("");
   const [vehicleNumber, setVehicleNumber] = useState("");
+  const [returnTime, setReturnTime] = useState("");
   const [visitId, setVisitId] = useState<string | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("active");
@@ -65,6 +67,7 @@ export const GateConsolePage: React.FC = () => {
     setVisitorType("");
     setPurpose("");
     setVehicleNumber("");
+    setReturnTime("");
     setVisitId(null);
   };
 
@@ -95,6 +98,7 @@ export const GateConsolePage: React.FC = () => {
         unit_id: selectedResident.unit_id,
         purpose: purpose.trim(),
         vehicle_number: vehicleNumber.trim() || undefined,
+        expected_duration: returnTime || undefined,
       }).unwrap();
       if (response.id) {
         setVisitId(response.id);
@@ -212,7 +216,11 @@ export const GateConsolePage: React.FC = () => {
               </div>
             </FormField>
             <div className="mt-3 max-h-52 space-y-2 overflow-y-auto pr-1">
-              {residentResults.map((resident) => (
+              {residentResults.map((resident) => {
+                const isSelected =
+                  selectedResident?.user_id === resident.user_id &&
+                  selectedResident?.unit_id === resident.unit_id;
+                return (
                 <div
                   key={`${resident.user_id}-${resident.unit_id}`}
                   onClick={() => {
@@ -227,13 +235,13 @@ export const GateConsolePage: React.FC = () => {
                     }
                   }}
                   className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
-                    selectedResident?.unit_id === resident.unit_id
+                    isSelected
                       ? "border-blue-600 bg-blue-50"
                       : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
                   }`}
                 >
                   <Checkbox
-                    checked={selectedResident?.unit_id === resident.unit_id}
+                    checked={isSelected}
                     onClick={(event) => event.stopPropagation()}
                     onCheckedChange={(checked) => setSelectedResident(checked ? resident : null)}
                     disabled={Boolean(visitId)}
@@ -247,11 +255,12 @@ export const GateConsolePage: React.FC = () => {
                       {resident.block_name ? `${resident.block_name} · ` : ""}Unit {resident.unit_number}
                     </span>
                   </span>
-                  {selectedResident?.unit_id === resident.unit_id ? (
+                  {isSelected ? (
                     <span className="text-xs font-semibold text-blue-700">Selected</span>
                   ) : null}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
 
@@ -293,6 +302,15 @@ export const GateConsolePage: React.FC = () => {
                 value={purpose}
                 disabled={Boolean(visitId)}
                 onChange={(event) => setPurpose(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Return Time">
+              <TimePicker
+                value={returnTime}
+                onChange={setReturnTime}
+                minuteStep={5}
+                placeholder="Select expected return time"
+                disabled={Boolean(visitId)}
               />
             </FormField>
           </section>

@@ -233,7 +233,11 @@ export const VisitorOperationsPage: React.FC<VisitorOperationsPageProps> = ({ mo
       header: "Handling",
       width: "16%",
       render: (request) =>
-        request.handling_preference === "Collected at Gate" ? "Keep at gate" : "Allow inside",
+        request.status === "Pending"
+          ? "Awaiting HO"
+          : request.handling_preference === "Collected at Gate"
+            ? "Keep at gate"
+            : "Allow inside",
     },
     {
       key: "status",

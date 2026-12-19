@@ -81,3 +81,62 @@ export interface EventFormData {
   organizer_contact?: string;
   association_id?: string | number;
 }
+
+export interface EventPassReportEvent {
+  id: string;
+  title: string;
+  starts_at?: string | null;
+}
+
+export interface EventPassReportPass {
+  id: string;
+  event_id: string;
+  event_title: string;
+  event_starts_at?: string | null;
+  pass_code: string;
+  buyer_name?: string | null;
+  buyer_mobile?: string | null;
+  user_email?: string | null;
+  total_passes: number;
+  checked_in_passes: number;
+  remaining_passes: number;
+  amount_paid: number;
+  payment_method?: string | null;
+  status: string;
+  shared_from_pass_id?: string | null;
+  shared_to_mobile?: string | null;
+  last_checked_in_at?: string | null;
+  last_scanned_by_name?: string | null;
+  created_at: string;
+}
+
+export interface EventPassReportCheckin {
+  id: string;
+  pass_id: string;
+  pass_code: string;
+  event_id: string;
+  event_title: string;
+  attendee_name?: string | null;
+  attendee_mobile?: string | null;
+  admitted_count: number;
+  scanned_by_name?: string | null;
+  scanned_by_email?: string | null;
+  checked_in_at: string;
+  notes?: string | null;
+}
+
+export interface EventPassReportSummary {
+  total_events: number;
+  total_passes_booked: number;
+  total_checked_in: number;
+  total_remaining: number;
+  total_scans: number;
+  total_revenue: number;
+}
+
+export interface EventPassReportResponse {
+  events: EventPassReportEvent[];
+  passes: EventPassReportPass[];
+  checkins: EventPassReportCheckin[];
+  summary: EventPassReportSummary;
+}

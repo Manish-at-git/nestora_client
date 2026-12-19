@@ -1,5 +1,11 @@
 import { baseApi } from "@/services/api/baseApi";
-import type { EventItem, EventFormData, RSVPStatus, EventComment } from "../types";
+import type {
+  EventItem,
+  EventFormData,
+  RSVPStatus,
+  EventComment,
+  EventPassReportResponse,
+} from "../types";
 
 export interface EventPass {
   id: string;
@@ -192,6 +198,24 @@ export const eventsApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiResponse<any>) => response.data,
       providesTags: (_result, _error, eventId) => [{ type: "Events", id: `PASSES_${eventId}` }],
     }),
+    getEventPassesReport: builder.query<
+      EventPassReportResponse,
+      { eventId?: string; associationId?: string } | void
+    >({
+      query: (params) => ({
+        url: "/admin/events/passes/report",
+        method: "GET",
+        params: {
+          ...(params?.eventId && params.eventId !== "ALL" ? { event_id: params.eventId } : {}),
+          ...(params?.associationId && params.associationId !== "ALL"
+            ? { association_id: params.associationId }
+            : {}),
+        },
+      }),
+      transformResponse: (response: ApiResponse<EventPassReportResponse>) =>
+        response.data as EventPassReportResponse,
+      providesTags: [{ type: "Events", id: "LIST" }],
+    }),
     verifyEventPass: builder.mutation<any, { eventId: string | number; query: string }>({
       query: ({ eventId, query }) => ({ url: `/admin/events/${eventId}/passes/verify-scan`, method: "POST", data: { query } }),
       transformResponse: (response: ApiResponse<any>) => response.data,
@@ -225,6 +249,7 @@ export const {
   useGetEventPassQuery,
   useShareEventPassMutation,
   useGetEventPassesQuery,
+  useGetEventPassesReportQuery,
   useVerifyEventPassMutation,
   useCheckInEventPassMutation,
 } = eventsApi;

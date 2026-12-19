@@ -202,7 +202,7 @@ export const visitorManagementApi = baseApi.injectEndpoints({
       delivery_person_name?: string;
       mobile?: string;
       gate?: string;
-      status: "Inside Premises" | "Collected at Gate";
+      status?: "Inside Premises" | "Collected at Gate";
       package_photo_url?: string;
     }>({
       query: (data) => ({ url: "/security/deliveries", method: "POST", data }),
@@ -250,8 +250,15 @@ export const visitorManagementApi = baseApi.injectEndpoints({
       transformResponse: (response: Envelope<{ requests: DeliveryRow[] }>) => unwrap(response),
       providesTags: [{ type: "Visitors", id: "RESIDENT_PENDING_DELIVERIES" }],
     }),
-    approveDeliveryRequest: builder.mutation<{ id?: string }, string>({
-      query: (deliveryId) => ({ url: `/resident/deliveries/${deliveryId}/approve`, method: "POST" }),
+    approveDeliveryRequest: builder.mutation<
+      { id?: string },
+      { deliveryId: string; handling_preference: "Inside Premises" | "Collected at Gate" }
+    >({
+      query: ({ deliveryId, handling_preference }) => ({
+        url: `/resident/deliveries/${deliveryId}/approve`,
+        method: "POST",
+        data: { handling_preference },
+      }),
       transformResponse: unwrap,
       invalidatesTags: [
         { type: "Visitors", id: "RESIDENT_PENDING_DELIVERIES" },
@@ -305,6 +312,7 @@ export const {
   useCreatePreApprovedVisitorMutation,
   useCancelPreApprovedVisitorMutation,
   useGetSecurityPreApprovedVisitorsQuery,
+  useLazyGetSecurityPreApprovedVisitorsQuery,
   useCheckInPreApprovedVisitorMutation,
   useGetVisitorCheckinsQuery,
   useGetSecurityGateRequestsQuery,

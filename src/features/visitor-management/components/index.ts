@@ -7,3 +7,4 @@ export * from "./CameraCaptureModal";
 export * from "./DeliveryGateRequestTable";
 export * from "./GateRequestTable";
 export * from "./VisitorCheckoutButton";
+export * from "./SecurityQrScannerModal";

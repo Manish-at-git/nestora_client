@@ -48,7 +48,7 @@ export const SignInPage: React.FC = () => {
           <form onSubmit={submit}>
             <button
               type="button"
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/login")}
               className="text-sm text-muted hover:text-ink inline-flex items-center gap-2 mb-8 cursor-pointer"
               data-testid="signin-back"
             >

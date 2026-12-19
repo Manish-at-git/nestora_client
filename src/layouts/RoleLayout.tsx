@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { Building, Wallet, MessageSquare, Menu, MapPin } from "lucide-react";
+import { Building, Wallet, MessageSquare, Menu, MapPin, QrCode } from "lucide-react";
 import { NavItem } from "@/types/navigation";
 import { getNavItemsForAccount } from "@/config/dynamicNavigation";
 import {
@@ -9,6 +9,7 @@ import {
   PlanExpiredModal,
   NotificationDropdown,
 } from "@/components/common";
+import { SecurityQrScannerModal } from "@/features/visitor-management/components";
 import { Select } from "@/components/ui/select";
 import { Sidebar } from "@/components/sidebar";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
@@ -63,8 +64,10 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
   const sidebarCollapsed = useAppSelector((state) => state.ui.sidebarCollapsed);
   const activeAssociationId = useAppSelector((state) => state.ui.activeAssociationId);
   const [upgradeModalFeature, setUpgradeModalFeature] = useState<string | null>(null);
+  const [isQrScannerOpen, setIsQrScannerOpen] = useState(false);
 
   const isAdmin = account?.role_code === ROLE_CODE.ADMIN;
+  const isSecurityRole = account?.role_code === ROLE_CODE.SECURITY;
   const canSelectAssociation = ASSOCIATION_SELECTOR_ROLE_CODES.includes(
     account?.role_code as (typeof ASSOCIATION_SELECTOR_ROLE_CODES)[number],
   );
@@ -282,11 +285,30 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
 
   const displayName = profile?.name || account?.name || account?.email?.split("@")[0] || "User";
 
-  const authorizedNavItems = getNavItemsForAccount(
+  const baseNavItems = getNavItemsForAccount(
     account,
     navItems,
     associationAllowedFeatures ?? selectedAssociationFeatures,
   );
+  const canViewMemberDirectory =
+    account?.role_code === ROLE_CODE.SUPER_ADMIN ||
+    account?.role_code === ROLE_CODE.ADMIN ||
+    account?.role_code === ROLE_CODE.BOARD_MEMBER;
+  const hasMemberDirectoryNav = baseNavItems.some(
+    (item) => item.key === FEATURES.MEMBER_DIRECTORY.FEATURE_CODE,
+  );
+  const authorizedNavItems =
+    canViewMemberDirectory && !hasMemberDirectoryNav
+      ? [
+          ...baseNavItems,
+          {
+            key: FEATURES.MEMBER_DIRECTORY.FEATURE_CODE,
+            label: FEATURES.MEMBER_DIRECTORY.FEATURE_LABEL,
+            path: FEATURES.MEMBER_DIRECTORY.FEATURE_PATH,
+            icon: "Users",
+          },
+        ]
+      : baseNavItems;
 
   const isDashboardOverview =
     location.pathname === "/super-admin" ||
@@ -365,6 +387,18 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
                     size="sm"
                   />
                 </div>
+              )}
+
+              {isSecurityRole && (
+                <button
+                  type="button"
+                  onClick={() => setIsQrScannerOpen(true)}
+                  className="flex w-9 h-9 sm:w-10 sm:h-10 rounded-full items-center justify-center transition-all duration-150 cursor-pointer select-none text-slate-600 hover:text-slate-900 hover:bg-white bg-white/70 border border-slate-200/60 shadow-2xs"
+                  title="Scan Gate QR"
+                  aria-label="Scan Gate QR"
+                >
+                  <QrCode size={16} />
+                </button>
               )}
 
               {canViewNearbyPlaces && (
@@ -450,6 +484,12 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
         state={account?.subscription_status?.toLowerCase() === "inactive" ? "inactive" : "expired"}
         onAction={() => void logout()}
       />
+      {isSecurityRole && (
+        <SecurityQrScannerModal
+          isOpen={isQrScannerOpen}
+          onClose={() => setIsQrScannerOpen(false)}
+        />
+      )}
 
     </div>
   );

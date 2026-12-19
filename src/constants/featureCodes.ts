@@ -135,6 +135,11 @@ export const FEATURES = {
     FEATURE_PATH: "/events",
     FEATURE_LABEL: "Events",
   },
+  EVENT_PASSES_REPORT: {
+    FEATURE_CODE: "event_passes_report",
+    FEATURE_PATH: "/events/report",
+    FEATURE_LABEL: "Event Pass Report",
+  },
   POLLS: {
     FEATURE_CODE: "polls",
     FEATURE_PATH: "/polls",
@@ -149,6 +154,11 @@ export const FEATURES = {
     FEATURE_CODE: "committee_member",
     FEATURE_PATH: "/committee-members",
     FEATURE_LABEL: "Committee Member",
+  },
+  MEMBER_DIRECTORY: {
+    FEATURE_CODE: "member_directory",
+    FEATURE_PATH: "/member-directory",
+    FEATURE_LABEL: "Member Directory",
   },
   AMENITIES: {
     FEATURE_CODE: "amenities",
@@ -464,6 +474,11 @@ export const FEATURES = {
     FEATURE_CODE: "root",
     FEATURE_PATH: "/",
     FEATURE_LABEL: "Home",
+  },
+  CONTACT: {
+    FEATURE_CODE: "contact",
+    FEATURE_PATH: "/contact",
+    FEATURE_LABEL: "Contact Us",
   },
   NOT_FOUND: {
     FEATURE_CODE: "not_found",

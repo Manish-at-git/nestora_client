@@ -13,7 +13,7 @@ export const VerifyDetailsPage: React.FC = () => {
   useEffect(() => {
     const c = sessionStorage.getItem("nestora_code");
     if (!c) {
-      navigate("/");
+      navigate("/login");
       return;
     }
     setCode(c);
@@ -32,7 +32,7 @@ export const VerifyDetailsPage: React.FC = () => {
     if (isError && error) {
       const errObj = error as any;
       toast.error(formatApiErrorDetail(errObj.data || errObj.message));
-      navigate("/");
+      navigate("/login");
     }
   }, [isError, error, navigate]);
 
@@ -58,7 +58,7 @@ export const VerifyDetailsPage: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center px-6 py-16">
       <div className="w-full max-w-3xl">
         <button
-          onClick={() => navigate("/")}
+          onClick={() => navigate("/login")}
           className="text-sm text-muted hover:text-ink inline-flex items-center gap-2 mb-8 cursor-pointer"
           data-testid="verify-back"
         >
