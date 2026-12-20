@@ -8,6 +8,8 @@ import { useAuth } from "@/context/AuthContext";
 import { usePageHeader } from "@/hooks/usePageHeader";
 import { useGetMemberDirectoryQuery } from "../api/memberDirectoryApi";
 import { MemberCard } from "../components/MemberCard";
+import { UnitMembersModal } from "../components/UnitMembersModal";
+import type { MemberDirectoryItem } from "../types";
 
 const ALLOWED_ROLES = new Set<string>([
   ROLE_CODE.SUPER_ADMIN,
@@ -19,8 +21,6 @@ const ROLE_FILTERS = [
   { key: "all", label: "All Members" },
   { key: ROLE_CODE.HOMEOWNER, label: "Homeowners" },
   { key: ROLE_CODE.TENANT, label: "Tenants" },
-  { key: ROLE_CODE.BOARD_MEMBER, label: "Board Members" },
-  { key: ROLE_CODE.COMMITTEE_MEMBER, label: "Committee Members" },
 ] as const;
 
 export const MemberDirectoryPage: React.FC = () => {
@@ -33,13 +33,19 @@ export const MemberDirectoryPage: React.FC = () => {
   usePageHeader({
     title: "Member Directory",
     description: isBoardMember
-      ? "Browse homeowners, tenants, board members, and committee members in your association."
-      : "Browse homeowners, tenants, board members, and committee members across associations.",
+      ? "Browse homeowners and tenants in your association."
+      : "Browse homeowners and tenants across associations.",
   });
 
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [associationFilter, setAssociationFilter] = useState<string>("all");
+  const [selectedUnitGroup, setSelectedUnitGroup] = useState<{
+    unitKey: string;
+    unitLabel: string;
+    associationName?: string | null;
+    members: MemberDirectoryItem[];
+  } | null>(null);
 
   const { data: members = [], isLoading, isError } = useGetMemberDirectoryQuery(
     undefined,
@@ -107,6 +113,43 @@ export const MemberDirectoryPage: React.FC = () => {
     });
   }, [members, searchQuery, roleFilter, associationFilter, isBoardMember]);
 
+  const unitGroups = useMemo(() => {
+    const groups = new Map<
+      string,
+      {
+        unitKey: string;
+        unitLabel: string;
+        associationName?: string | null;
+        members: MemberDirectoryItem[];
+      }
+    >();
+
+    filteredMembers.forEach((member) => {
+      const unitKey = member.unit_id
+        ? `unit:${member.unit_id}`
+        : member.unit_number
+          ? `unitnum:${member.association_id || ""}:${member.block_name || ""}:${member.unit_number}`
+          : `member:${member.user_id}`;
+
+      const existing = groups.get(unitKey);
+      if (existing) {
+        existing.members.push(member);
+      } else {
+        const unitLabel = [member.block_name, member.unit_number ? `Unit ${member.unit_number}` : ""]
+          .filter(Boolean)
+          .join(" · ") || "Unassigned Unit";
+        groups.set(unitKey, {
+          unitKey,
+          unitLabel,
+          associationName: member.association_name,
+          members: [member],
+        });
+      }
+    });
+
+    return Array.from(groups.values());
+  }, [filteredMembers]);
+
   if (!isAuthorized) {
     return <AccessRestricted moduleName="Member Directory" showAction />;
   }
@@ -140,13 +183,12 @@ export const MemberDirectoryPage: React.FC = () => {
         </Tabs>
 
         <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
-          <div className="relative min-w-[220px] flex-1 sm:w-64 sm:flex-initial">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <div className="min-w-[220px] flex-1 sm:w-64 sm:flex-initial">
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, unit, email, phone..."
-              className="pl-9"
+              leftIcon={<Search size={15} />}
             />
           </div>
 
@@ -182,7 +224,7 @@ export const MemberDirectoryPage: React.FC = () => {
         <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-700">
           Unable to load the member directory right now. Please try again.
         </div>
-      ) : filteredMembers.length === 0 ? (
+      ) : unitGroups.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-surface p-12 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-bg text-muted">
             <Users className="h-5 w-5" />
@@ -191,16 +233,29 @@ export const MemberDirectoryPage: React.FC = () => {
           <p className="mx-auto mt-1 max-w-sm text-xs text-muted">
             {searchQuery || roleFilter !== "all" || associationFilter !== "all"
               ? "No community members match your current search or filters."
-              : "No homeowners, tenants, board members, or committee members are registered yet."}
+              : "No homeowners or tenants are registered yet."}
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredMembers.map((member) => (
-            <MemberCard key={member.user_id} member={member} />
+          {unitGroups.map((group) => (
+            <MemberCard
+              key={group.unitKey}
+              member={group.members[0]}
+              memberCount={group.members.length}
+              onClick={() => setSelectedUnitGroup(group)}
+            />
           ))}
         </div>
       )}
+
+      <UnitMembersModal
+        isOpen={Boolean(selectedUnitGroup)}
+        onClose={() => setSelectedUnitGroup(null)}
+        unitLabel={selectedUnitGroup?.unitLabel || "Unit Members"}
+        associationName={selectedUnitGroup?.associationName}
+        members={selectedUnitGroup?.members || []}
+      />
     </div>
   );
 };

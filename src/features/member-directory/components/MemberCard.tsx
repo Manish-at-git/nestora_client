@@ -1,11 +1,14 @@
 import React from "react";
 import { Building2, Home, Mail, Phone } from "lucide-react";
+import { MobileNumberText } from "@/components/common";
 import { ROLE_CODE } from "@/constants/roleCodes";
 import { resolveMediaUrl } from "@/lib/cloudUploader";
 import type { MemberDirectoryItem } from "../types";
 
 interface MemberCardProps {
   member: MemberDirectoryItem;
+  memberCount?: number;
+  onClick?: () => void;
 }
 
 const ROLE_STYLES: Record<
@@ -41,7 +44,11 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-export const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
+export const MemberCard: React.FC<MemberCardProps> = ({
+  member,
+  memberCount = 1,
+  onClick,
+}) => {
   const fullName =
     member.name?.trim() ||
     [member.first_name, member.last_name].filter(Boolean).join(" ").trim() ||
@@ -65,7 +72,24 @@ export const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
   const isActivated = Boolean(member.account_id);
 
   return (
-    <article className="group flex flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-moss/35 hover:shadow-primary/10">
+    <article
+      onClick={onClick}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      className={`group flex flex-col justify-between rounded-2xl border border-line bg-surface p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-moss/35 hover:shadow-primary/10 ${
+        onClick ? "cursor-pointer" : ""
+      }`}
+    >
       <div>
         {/* Card Header: Avatar + Name + Role Badge */}
         <div className="flex items-start gap-3.5">
@@ -111,10 +135,15 @@ export const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
 
         {/* Unit & Association Details */}
         <div className="mt-4 space-y-2 rounded-xl border border-line/70 bg-bg/60 p-3 text-xs">
-          <div className="flex items-center gap-2 text-ink">
-            <Home className="h-3.5 w-3.5 shrink-0 text-moss" />
-            <span className="truncate font-medium">
-              {unitLabel || "No unit assigned"}
+          <div className="flex items-center justify-between gap-2 text-ink">
+            <div className="flex items-center gap-2 min-w-0">
+              <Home className="h-3.5 w-3.5 shrink-0 text-moss" />
+              <span className="truncate font-medium">
+                {unitLabel || "No unit assigned"}
+              </span>
+            </div>
+            <span className="shrink-0 rounded-full bg-moss-soft px-2 py-0.5 text-[10px] font-semibold text-moss">
+              {memberCount} {memberCount === 1 ? "member" : "members"}
             </span>
           </div>
           {member.association_name && (
@@ -136,7 +165,7 @@ export const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
         </div>
         <div className="flex items-center gap-2 min-w-0">
           <Phone className="h-3.5 w-3.5 shrink-0 text-muted" />
-          <span className="truncate">{member.contact_number || "—"}</span>
+          <MobileNumberText value={member.contact_number} className="truncate" />
         </div>
       </div>
     </article>

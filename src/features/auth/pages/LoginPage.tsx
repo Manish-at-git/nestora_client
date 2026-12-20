@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowRight, KeyRound, Send, Building2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, KeyRound, Send } from "lucide-react";
 import { CodeInput } from "../components/CodeInput";
 import { AuthVisualPanel } from "../components/AuthVisualPanel";
 import { useLoginCodeMutation, useRequestCodeMutation } from "../api/authApi";
@@ -9,6 +9,11 @@ import { formatApiErrorDetail } from "@/services/api/apiClient";
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromLanding = Boolean(
+    (location.state as { fromLanding?: boolean } | null)?.fromLanding ||
+      sessionStorage.getItem("nestora_from_landing") === "1",
+  );
   const [tab, setTab] = useState<"login" | "request">("login");
 
   return (
@@ -20,11 +25,20 @@ export const LoginPage: React.FC = () => {
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-2 mb-6 sm:mb-10">
-            <div className="w-8 h-8 rounded-full bg-moss text-white flex items-center justify-center">
-              <Building2 size={16} />
-            </div>
+            <img src="/icon.png" alt="Nestora" className="w-8 h-8 rounded-full object-contain" />
             <span className="font-display italic text-xl">Nestora</span>
           </div>
+
+          {fromLanding && (
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="text-sm text-muted hover:text-ink inline-flex items-center gap-2 mb-6 cursor-pointer"
+              data-testid="login-back-home"
+            >
+              <ArrowLeft size={14} /> Back to home
+            </button>
+          )}
 
           <div className="mb-8">
             <p className="uppercase tracking-[0.28em] text-[11px] text-muted mb-3">
@@ -231,7 +245,7 @@ const RequestTab: React.FC = () => {
           className="input-underline"
           value={form.contact_number}
           onChange={(e) => setForm({ ...form, contact_number: e.target.value })}
-          placeholder="+91 98765 43210"
+          placeholder="9876543210"
           required
           data-testid="request-code-contact"
         />

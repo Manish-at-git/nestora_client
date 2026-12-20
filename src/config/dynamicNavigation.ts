@@ -171,12 +171,23 @@ export const buildDynamicNavItemsFromPermissions = (
     (permission.included_in_plan === false ||
       (associationAllowedFeatures !== undefined && !planFeatureIds.has(permission.feature_id || "")));
 
+  const isBoardMember = role?.toLowerCase() === ROLE_CODE.BOARD_MEMBER;
+  const isSecurity = role?.toLowerCase() === ROLE_CODE.SECURITY;
   const allowed = permissions.filter(
     (p) =>
       Boolean(p.can_view) &&
       Number(p.sidebar_order ?? 0) > 0 &&
       p.feature_code !== FEATURES.NEW_DELIVERY.FEATURE_CODE &&
-      p.feature_code !== "qr_scanner"
+      p.feature_code !== FEATURES.NEARBY_PLACES.FEATURE_CODE &&
+      p.feature_code !== FEATURES.EVENT_PASSES_REPORT.FEATURE_CODE &&
+      p.feature_code !== "qr_scanner" &&
+      (p.feature_code !== FEATURES.DELINQUENCY_REPORT.FEATURE_CODE || isBoardMember) &&
+      (!isSecurity ||
+        (p.feature_code !== FEATURES.SOCIALS.FEATURE_CODE &&
+          p.feature_code !== FEATURES.DOCUMENTS.FEATURE_CODE &&
+          p.feature_code !== FEATURES.BOARD_DOCUMENT.FEATURE_CODE &&
+          p.feature_code !== FEATURES.RESIDENT_DOCUMENT.FEATURE_CODE &&
+          p.feature_code !== FEATURES.UNIT_DOCUMENT.FEATURE_CODE))
   );
 
   if (allowed.length === 0) return [];

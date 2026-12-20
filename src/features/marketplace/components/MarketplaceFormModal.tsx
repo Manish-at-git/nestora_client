@@ -429,7 +429,7 @@ export const MarketplaceFormModal: React.FC<MarketplaceFormModalProps> = ({
             error={getFieldError("contact_number")}
           >
             <Input
-              placeholder="e.g. +91 9876543210"
+              placeholder="e.g. 9876543210"
               disabled={isSubmitting}
               {...register("contact_number")}
             />

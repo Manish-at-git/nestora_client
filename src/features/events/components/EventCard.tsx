@@ -1,5 +1,5 @@
 import React from "react";
-import { Calendar, MapPin, Users, Edit3, Trash2, Heart, MessageSquare, Pencil, QrCode } from "lucide-react";
+import { Calendar, MapPin, Users, Edit3, Trash2, Heart, MessageSquare, Pencil, QrCode, FileBarChart2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { resolveMediaUrl } from "@/lib/cloudUploader";
 import { formatDateTime } from "@/utils";
@@ -16,9 +16,11 @@ export interface EventCardProps {
   canDelete?: boolean;
   canEditOrDelete?: boolean;
   canManagePasses?: boolean;
+  showEventReport?: boolean;
   onEdit?: (event: EventItem) => void;
   onDelete?: (id: string | number) => void;
   onOverview?: (event: EventItem) => void;
+  onShowReport?: (event: EventItem) => void;
 }
 
 export const EventCard: React.FC<EventCardProps> = ({
@@ -27,9 +29,11 @@ export const EventCard: React.FC<EventCardProps> = ({
   canDelete,
   canEditOrDelete,
   canManagePasses,
+  showEventReport,
   onEdit,
   onDelete,
   onOverview,
+  onShowReport,
 }) => {
   const [toggleLike, { isLoading: isLiking }] = useToggleLikeEventMutation();
   const startDate = event.starts_at ? new Date(event.starts_at) : null;
@@ -207,28 +211,42 @@ export const EventCard: React.FC<EventCardProps> = ({
             </button>
           </div> */}
 
-          {(canEdit || canDelete || canEditOrDelete) && (
-            <div className="flex items-center justify-end gap-1 w-full">
-              {(canEdit ?? canEditOrDelete) && onEdit && (
+          {(showEventReport || canEdit || canDelete || canEditOrDelete) && (
+            <div className="flex flex-wrap items-center justify-between gap-1.5 w-full">
+              {showEventReport && onShowReport ? (
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => onEdit(event)}
+                  onClick={() => onShowReport(event)}
                   className="h-7 px-3 font-medium text-xs text-slate-600 hover:text-slate-900 rounded-lg cursor-pointer"
                 >
-                  <Pencil size={13} className="mr-1" /> Edit
+                  <FileBarChart2 size={13} className="mr-1.5" /> Show Event Report
                 </Button>
+              ) : (
+                <span />
               )}
-              {(canDelete ?? canEditOrDelete) && onDelete && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => onDelete(event.id)}
-                  className="h-7 p-3 font-medium text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg cursor-pointer"
-                >
-                  <Trash2 size={12} className="mr-1" /> Delete
-                </Button>
-              )}
+              <div className="flex items-center justify-end gap-1">
+                {(canEdit ?? canEditOrDelete) && onEdit && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => onEdit(event)}
+                    className="h-7 px-3 font-medium text-xs text-slate-600 hover:text-slate-900 rounded-lg cursor-pointer"
+                  >
+                    <Pencil size={13} className="mr-1" /> Edit
+                  </Button>
+                )}
+                {(canDelete ?? canEditOrDelete) && onDelete && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => onDelete(event.id)}
+                    className="h-7 p-3 font-medium text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg cursor-pointer"
+                  >
+                    <Trash2 size={12} className="mr-1" /> Delete
+                  </Button>
+                )}
+              </div>
             </div>
           )}
         </div>

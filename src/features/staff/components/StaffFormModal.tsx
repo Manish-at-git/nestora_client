@@ -145,7 +145,7 @@ export function StaffFormModal({ isOpen, staff, onClose }: StaffFormModalProps) 
         <FormField label="First Name" required error={errors.first_name}><Input value={form.first_name} onChange={(event) => change("first_name", event.target.value)} placeholder="e.g. Asha" disabled={isSaving} autoFocus /></FormField>
         <FormField label="Last Name" required error={errors.last_name}><Input value={form.last_name} onChange={(event) => change("last_name", event.target.value)} placeholder="e.g. Rao" disabled={isSaving} /></FormField>
         <FormField label="Email Address" required error={errors.email} helperText="Used to sign in; a temporary password is generated automatically."><Input type="email" value={form.email || ""} onChange={(event) => change("email", event.target.value)} placeholder="e.g. asha.rao@example.com" disabled={isSaving} /></FormField>
-        <FormField label="Contact Phone" required error={errors.contact_number}><Input type="tel" value={form.contact_number} onChange={(event) => phoneChange("contact_number", event.target.value)} placeholder="e.g. +91 98765 43210" inputMode="tel" maxLength={16} disabled={isSaving} /></FormField>
+        <FormField label="Contact Phone" required error={errors.contact_number}><Input type="tel" value={form.contact_number} onChange={(event) => phoneChange("contact_number", event.target.value)} placeholder="e.g. 9876543210" inputMode="tel" maxLength={16} disabled={isSaving} /></FormField>
         <FormField label="Work Type" required error={errors.designation}><Select value={form.designation} onChange={(event) => change("designation", event.target.value)} options={STAFF_WORK_TYPES.map((workType) => ({ value: workType, label: workType }))} placeholder="Select work type" disabled={isSaving} /></FormField>
         {isEditing ? <FormField label="Status"><Select value={String(form.is_active)} onChange={(event) => change("is_active", event.target.value === "true")} options={[{ value: "true", label: "Active" }, { value: "false", label: "Inactive" }]} disabled={isSaving} /></FormField> : null}
       </div>
@@ -164,7 +164,7 @@ export function StaffFormModal({ isOpen, staff, onClose }: StaffFormModalProps) 
         <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-700">Emergency Contact</h4>
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label="Emergency Contact Name"><Input value={form.emergency_contact_name || ""} onChange={(event) => change("emergency_contact_name", event.target.value)} placeholder="Name of spouse or guardian" disabled={isSaving} /></FormField>
-          <FormField label="Emergency Contact Phone" error={errors.emergency_contact_number}><Input type="tel" value={form.emergency_contact_number || ""} onChange={(event) => phoneChange("emergency_contact_number", event.target.value)} placeholder="e.g. +91 98765 43210" inputMode="tel" maxLength={16} disabled={isSaving} /></FormField>
+          <FormField label="Emergency Contact Phone" error={errors.emergency_contact_number}><Input type="tel" value={form.emergency_contact_number || ""} onChange={(event) => phoneChange("emergency_contact_number", event.target.value)} placeholder="e.g. 9876543210" inputMode="tel" maxLength={16} disabled={isSaving} /></FormField>
         </div>
       </section>
       <section className="space-y-3 border-t border-slate-100 pt-4">

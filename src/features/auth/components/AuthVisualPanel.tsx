@@ -1,5 +1,3 @@
-import { Building2 } from "lucide-react";
-
 const BACKGROUND_IMAGE =
   "https://images.unsplash.com/photo-1707857858965-03a0f42dd053?w=1600&q=80";
 
@@ -10,10 +8,10 @@ export function AuthVisualPanel() {
       <img src={BACKGROUND_IMAGE} alt="" />
       <div className="content">
         <div className="flex items-center gap-3 text-white/90">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/12 backdrop-blur">
-            <Building2 size={18} />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 p-1.5 backdrop-blur-md shadow-sm">
+            <img src="/icon.png" alt="Nestora" className="h-full w-full object-contain drop-shadow-xs" />
           </div>
-          <span className="font-display text-xl italic">Nestora</span>
+          <span className="font-display text-xl italic tracking-wide">Nestora</span>
         </div>
 
         <div className="max-w-md space-y-4">

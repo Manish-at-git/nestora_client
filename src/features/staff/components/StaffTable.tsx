@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Eye, Pencil, Plus, QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DataTable, StatusPill, type Column } from "@/components/common";
+import { DataTable, MobileNumberText, StatusPill, type Column } from "@/components/common";
 import type { StaffMember } from "../types";
 
 interface StaffTableProps {
@@ -20,7 +20,7 @@ export function StaffTable({ staff, isLoading, canManage, canScan, isSecurityUse
   const columns = useMemo<Column<StaffMember>[]>(() => {
     const directoryColumns: Column<StaffMember>[] = [
     { key: "staff_code", header: "Staff ID", width: "145px", render: (row) => <span className="font-mono text-xs font-semibold text-slate-700">{row.staff_code}</span> },
-    { key: "name", header: "Staff Member", sortable: true, filterable: true, minWidth: "180px", render: (row) => <div><p className="text-xs font-semibold text-slate-900">{row.first_name} {row.last_name}</p><p className="text-xs text-slate-500">{row.contact_number}</p></div> },
+    { key: "name", header: "Staff Member", sortable: true, filterable: true, minWidth: "180px", render: (row) => <div><p className="text-xs font-semibold text-slate-900">{row.first_name} {row.last_name}</p><p className="text-xs text-slate-500"><MobileNumberText value={row.contact_number} /></p></div> },
     { key: "designation", header: "Work Type", sortable: true, filterable: true, width: "150px" },
     { key: "association_name", header: "Association", sortable: true, filterable: true, minWidth: "180px" },
     { key: "assignment", header: "Assignment", width: "145px", render: (row) => <span className="text-xs text-slate-600">{row.assignment_type === "unit" ? `${row.block_name || "Block"} · ${row.unit_number || "Unit"}` : "Common Area"}</span> },

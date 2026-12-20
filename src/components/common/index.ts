@@ -10,6 +10,7 @@ export * from "./FileActions";
 export * from "./FileUploadZone";
 export * from "./FormField";
 export * from "./LoadingSpinner";
+export * from "./MobileNumberText";
 export * from "./LegalModal";
 export * from "./MeetingOverviewModal";
 export * from "./ModalWrapper";

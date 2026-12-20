@@ -331,9 +331,11 @@ export const {
   useCheckOutVisitorMutation,
   useCheckOutWalkInVisitorMutation,
   useGetActiveDeliveriesQuery,
+  useLazyGetActiveDeliveriesQuery,
   useGetDeliveryHistoryQuery,
   useCreateDeliveryMutation,
   useGetSecurityDeliveryRequestsQuery,
+  useLazyGetSecurityDeliveryRequestsQuery,
   useGetDeliveryStatusQuery,
   useCheckInDeliveryMutation,
   useGetSecurityDeliveryRequestHistoryQuery,
@@ -343,5 +345,6 @@ export const {
   useGetResidentDeliveriesQuery,
   useGetResidentDeliveryRequestHistoryQuery,
   useGetSecurityVehiclesQuery,
+  useLazyGetSecurityVehiclesQuery,
   useCompleteDeliveryMutation,
 } = visitorManagementApi;

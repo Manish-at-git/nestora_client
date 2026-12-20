@@ -703,7 +703,7 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
           >
             <Input
               icon={<Phone size={15} />}
-              placeholder="e.g. +91 98765 43210"
+              placeholder="e.g. 9876543210"
               maxLength={50}
               disabled={isFormDisabled}
               {...register("organizer_contact")}

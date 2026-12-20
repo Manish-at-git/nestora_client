@@ -27,7 +27,7 @@ const CONTACT_CHANNELS = [
   {
     icon: Phone,
     title: "Onboarding Desk",
-    value: "+91 80000 00000",
+    value: "9978914017",
     accent: "bg-clay-soft text-clay",
   },
   {

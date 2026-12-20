@@ -179,7 +179,7 @@ export const NearbyPlaceFormModal: React.FC<NearbyPlaceFormModalProps> = ({
           <FormField label="Contact Phone" error={errors.phone?.message}>
             <Input
               disabled={isSubmitting}
-              placeholder="+91 98765 00000"
+              placeholder="9876500000"
               {...register("phone")}
             />
           </FormField>

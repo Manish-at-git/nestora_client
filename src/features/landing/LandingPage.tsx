@@ -1,12 +1,19 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  Bell,
   CalendarDays,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  FileSpreadsheet,
+  KeyRound,
+  PackageCheck,
   ShieldCheck,
   Users,
   Wallet,
+  Wrench,
 } from "lucide-react";
 import { FEATURES } from "@/constants/featureCodes";
 import { PublicSiteHeader } from "./components/PublicSiteHeader";
@@ -61,7 +68,114 @@ const WORKFLOW_HIGHLIGHTS = [
   },
 ];
 
+const SERVICES_SLIDES = [
+  {
+    icon: ShieldCheck,
+    tag: "Security & Gate",
+    title: "Visitor & Gate Pass Verification",
+    description:
+      "Pre-approve guests with instant QR passes, verify entry at the gate, and keep a real-time log of every visitor.",
+    highlights: ["One-tap QR passes", "Real-time gate alerts", "Complete entry logs"],
+  },
+  {
+    icon: PackageCheck,
+    tag: "Deliveries",
+    title: "Delivery Approvals & Parcel Tracking",
+    description:
+      "Receive instant alerts when a parcel arrives at the gate, approve or hold deliveries remotely, and track handoffs.",
+    highlights: ["Instant resident approval", "Gate-to-door tracking", "Photo & OTP verification"],
+  },
+  {
+    icon: FileSpreadsheet,
+    tag: "Accounting",
+    title: "Association Financials & Billing",
+    description:
+      "Manage monthly maintenance dues, online payments, delinquency tracking, balance sheets, and income statements.",
+    highlights: ["Automated invoicing", "Wallet & UPI payments", "Audit-ready reports"],
+  },
+  {
+    icon: Wrench,
+    tag: "Operations",
+    title: "Service Requests & Staff Attendance",
+    description:
+      "Log maintenance tickets with status updates, assign vendors, and track daily staff attendance across shifts.",
+    highlights: ["Ticket lifecycle tracking", "Vendor coordination", "Daily staff logs"],
+  },
+  {
+    icon: KeyRound,
+    tag: "Amenities & Events",
+    title: "Amenity Reservations & Event Passes",
+    description:
+      "Book clubhouses and shared spaces conflict-free, host community events, and manage digital event passes.",
+    highlights: ["Slot-based booking", "Digital event passes", "Attendance reports"],
+  },
+  {
+    icon: Bell,
+    tag: "Community",
+    title: "Announcements, Polls & Directory",
+    description:
+      "Broadcast notices, run community polls, and connect residents and board members in an organized directory.",
+    highlights: ["Instant notices", "Interactive polls", "Unit-wise directory"],
+  },
+];
+
 export const LandingPage: React.FC = () => {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToSlide = (index: number) => {
+    const normalized = (index + SERVICES_SLIDES.length) % SERVICES_SLIDES.length;
+    setActiveSlide(normalized);
+    const track = trackRef.current;
+    if (!track) return;
+    const firstCard = track.firstElementChild as HTMLElement | null;
+    const cardWidth = firstCard ? firstCard.offsetWidth + 24 : 360;
+    track.scrollTo({
+      left: normalized * cardWidth,
+      behavior: "smooth",
+    });
+  };
+
+  useEffect(() => {
+    sessionStorage.removeItem("nestora_from_landing");
+  }, []);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => {
+        const next = (prev + 1) % SERVICES_SLIDES.length;
+        const track = trackRef.current;
+        if (track) {
+          const firstCard = track.firstElementChild as HTMLElement | null;
+          const cardWidth = firstCard ? firstCard.offsetWidth + 24 : 360;
+          track.scrollTo({
+            left: next * cardWidth,
+            behavior: "smooth",
+          });
+        }
+        return next;
+      });
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  const handlePrevSlide = () => scrollToSlide(activeSlide - 1);
+  const handleNextSlide = () => scrollToSlide(activeSlide + 1);
+
+  const handleTrackScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    const firstCard = track.firstElementChild as HTMLElement | null;
+    const cardWidth = firstCard ? firstCard.offsetWidth + 24 : 360;
+    if (cardWidth <= 0) return;
+    const idx = Math.round(track.scrollLeft / cardWidth) % SERVICES_SLIDES.length;
+    if (idx >= 0 && idx < SERVICES_SLIDES.length && idx !== activeSlide) {
+      setActiveSlide(idx);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-bg text-ink flex flex-col">
       <PublicSiteHeader />
@@ -83,6 +197,108 @@ export const LandingPage: React.FC = () => {
             communication in one place—built for associations, boards, and everyday
             homeowners.
           </p>
+        </section>
+
+        {/* Services Slider */}
+        <section
+          id="services"
+          className="border-t border-line bg-surface py-20"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-moss">
+                  Available Services
+                </p>
+                <h2 className="mt-2 font-display text-3xl font-bold text-ink sm:text-4xl">
+                  Everything your community needs
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrevSlide}
+                  aria-label="Previous service"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-bg text-ink hover:border-moss/50 hover:bg-moss-soft/30 transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextSlide}
+                  aria-label="Next service"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-bg text-ink hover:border-moss/50 hover:bg-moss-soft/30 transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div
+              ref={trackRef}
+              onScroll={handleTrackScroll}
+              className="mt-10 flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {SERVICES_SLIDES.map((service) => {
+                const Icon = service.icon;
+                return (
+                  <div
+                    key={service.title}
+                    className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start flex flex-col justify-between rounded-2xl border border-line bg-bg p-7 shadow-card transition-shadow duration-300 hover:shadow-md"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-moss-soft text-moss">
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-muted">
+                          {service.tag}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-5 font-display text-lg font-bold text-ink">
+                        {service.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                        {service.description}
+                      </p>
+                    </div>
+
+                    <ul className="mt-5 space-y-1.5 border-t border-line/70 pt-4">
+                      {service.highlights.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-center gap-2 text-xs font-medium text-ink"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-moss" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-8 flex items-center justify-center gap-2">
+              {SERVICES_SLIDES.map((slide, idx) => (
+                <button
+                  key={slide.title}
+                  type="button"
+                  onClick={() => scrollToSlide(idx)}
+                  aria-label={`Show ${slide.title}`}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    idx === activeSlide
+                      ? "w-7 bg-moss"
+                      : "w-2 bg-line hover:bg-muted/50"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* Features */}

@@ -480,6 +480,11 @@ export const FEATURES = {
     FEATURE_PATH: "/contact",
     FEATURE_LABEL: "Contact Us",
   },
+  SECURITY_PATROLLING: {
+    FEATURE_CODE: "security_patrolling",
+    FEATURE_PATH: "/security-patrolling",
+    FEATURE_LABEL: "Security Patrolling",
+  },
   NOT_FOUND: {
     FEATURE_CODE: "not_found",
     FEATURE_PATH: "*",

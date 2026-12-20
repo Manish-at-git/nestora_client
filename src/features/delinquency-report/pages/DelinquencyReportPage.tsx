@@ -42,7 +42,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { FEATURES } from "@/constants/featureCodes";
-import { isFinancialViewOnlyRole } from "@/constants/roleCodes";
+import { ROLE_CODE, isFinancialViewOnlyRole } from "@/constants/roleCodes";
 import { usePageHeader } from "@/hooks/usePageHeader";
 import { usePermission } from "@/hooks/usePermission";
 import apiClient, { formatApiErrorDetail } from "@/services/api/apiClient";
@@ -85,6 +85,7 @@ const MetricCard: React.FC<{
 
 export const DelinquencyReportPage: React.FC = () => {
   const { account } = useAuth();
+  const isBoardMember = account?.role_code === ROLE_CODE.BOARD_MEMBER;
   const isFinancialViewOnly = isFinancialViewOnlyRole(account?.role_code);
   const associationId = useAppSelector((state) => state.ui.activeAssociationId);
   const { canView, canCreate: canCreatePermission, canUpdate: canUpdatePermission, isLoading: permissionLoading } =
@@ -99,7 +100,7 @@ export const DelinquencyReportPage: React.FC = () => {
   const [editorOpen, setEditorOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [editorReport, setEditorReport] = useState<DelinquencyReport | null>(null);
-  const skip = !canView || !associationId || associationId === "ALL";
+  const skip = !isBoardMember || !canView || !associationId || associationId === "ALL";
 
   const {
     data: periods = [],
@@ -226,7 +227,7 @@ export const DelinquencyReportPage: React.FC = () => {
   ) {
     return <LoadingSpinner />;
   }
-  if (!canView) return <AccessRestricted moduleName="Delinquency Report" showAction />;
+  if (!isBoardMember || !canView) return <AccessRestricted moduleName="Delinquency Report" showAction />;
   if (!associationId || associationId === "ALL") {
     return (
       <EmptyState

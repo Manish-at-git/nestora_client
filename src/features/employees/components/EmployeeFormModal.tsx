@@ -403,7 +403,7 @@ export const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
               >
                 <Input
                   type="tel"
-                  placeholder="+91 98765 43210"
+                  placeholder="9876543210"
                   value={formData.contact_number}
                   onChange={(e) =>
                     handlePhoneChange("contact_number", e.target.value)
@@ -613,7 +613,7 @@ export const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
                 >
                   <Input
                     type="tel"
-                    placeholder="+91 98765 43210"
+                    placeholder="9876543210"
                     value={formData.emergency_contact_number || ""}
                     onChange={(e) =>
                       handlePhoneChange(

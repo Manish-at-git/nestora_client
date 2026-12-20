@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { Building, Wallet, MessageSquare, Menu, MapPin, QrCode } from "lucide-react";
+import { Building, Wallet, MessageSquare, Menu, QrCode } from "lucide-react";
 import { NavItem } from "@/types/navigation";
 import { getNavItemsForAccount } from "@/config/dynamicNavigation";
 import {
@@ -74,6 +74,9 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
   const isFinancialMenu =
     location.pathname === FEATURES.FINANCIALS.FEATURE_PATH ||
     location.pathname.startsWith(`${FEATURES.FINANCIALS.FEATURE_PATH}/`);
+  const isPatrollingMenu =
+    location.pathname === FEATURES.SECURITY_PATROLLING.FEATURE_PATH ||
+    location.pathname.startsWith(`${FEATURES.SECURITY_PATROLLING.FEATURE_PATH}/`);
   const hasLockedFinancialAssociation = isFinancialViewOnlyRole(account?.role_code);
   const showLockedFinancialAssociation =
     isFinancialMenu && hasLockedFinancialAssociation && Boolean(account?.association_id);
@@ -252,7 +255,6 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
   const displayDescription = headerInfo.description;
 
   const { canView: canViewWallet } = usePermission("wallet");
-  const { canView: canViewNearbyPlaces } = usePermission(FEATURES.NEARBY_PLACES.FEATURE_CODE);
   const { canView: canViewChatPool } = usePermission(FEATURES.CHAT_POOL.FEATURE_CODE);
   const { canView: canViewNotifications } = usePermission("notifications");
   const { canView: canViewNotification } = usePermission("notification");
@@ -283,6 +285,23 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
     showLockedFinancialAssociation,
   ]);
 
+  useEffect(() => {
+    if (
+      isPatrollingMenu &&
+      canSelectAssociation &&
+      adminAssociations.length > 0 &&
+      (!activeAssociationId || activeAssociationId === "ALL")
+    ) {
+      dispatch(setActiveAssociationId(String(adminAssociations[0].id)));
+    }
+  }, [
+    activeAssociationId,
+    adminAssociations,
+    canSelectAssociation,
+    dispatch,
+    isPatrollingMenu,
+  ]);
+
   const displayName = profile?.name || account?.name || account?.email?.split("@")[0] || "User";
 
   const baseNavItems = getNavItemsForAccount(
@@ -290,22 +309,25 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
     navItems,
     associationAllowedFeatures ?? selectedAssociationFeatures,
   );
-  const canViewMemberDirectory =
+  const canViewPatrols =
     account?.role_code === ROLE_CODE.SUPER_ADMIN ||
     account?.role_code === ROLE_CODE.ADMIN ||
-    account?.role_code === ROLE_CODE.BOARD_MEMBER;
-  const hasMemberDirectoryNav = baseNavItems.some(
-    (item) => item.key === FEATURES.MEMBER_DIRECTORY.FEATURE_CODE,
+    account?.role_code === ROLE_CODE.BOARD_MEMBER ||
+    account?.role_code === ROLE_CODE.SECURITY;
+  const hasPatrolsNav = baseNavItems.some(
+    (item) =>
+      item.key === FEATURES.SECURITY_PATROLLING.FEATURE_CODE ||
+      item.subItems?.some((s) => s.key === FEATURES.SECURITY_PATROLLING.FEATURE_CODE),
   );
   const authorizedNavItems =
-    canViewMemberDirectory && !hasMemberDirectoryNav
+    canViewPatrols && !hasPatrolsNav
       ? [
           ...baseNavItems,
           {
-            key: FEATURES.MEMBER_DIRECTORY.FEATURE_CODE,
-            label: FEATURES.MEMBER_DIRECTORY.FEATURE_LABEL,
-            path: FEATURES.MEMBER_DIRECTORY.FEATURE_PATH,
-            icon: "Users",
+            key: FEATURES.SECURITY_PATROLLING.FEATURE_CODE,
+            label: FEATURES.SECURITY_PATROLLING.FEATURE_LABEL,
+            path: FEATURES.SECURITY_PATROLLING.FEATURE_PATH,
+            icon: "ShieldCheck",
           },
         ]
       : baseNavItems;
@@ -382,7 +404,7 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
                     }
                     onChange={(e) => dispatch(setActiveAssociationId(e.target.value))}
                     disabled={showLockedFinancialAssociation}
-                    showAllOption={canSelectAssociation && !isFinancialMenu}
+                    showAllOption={canSelectAssociation && !isFinancialMenu && !isPatrollingMenu}
                     allOptionLabel="All Associations"
                     size="sm"
                   />
@@ -398,17 +420,6 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
                   aria-label="Scan Gate QR"
                 >
                   <QrCode size={16} />
-                </button>
-              )}
-
-              {canViewNearbyPlaces && (
-                <button
-                  type="button"
-                  onClick={() => navigate(FEATURES.NEARBY_PLACES.FEATURE_PATH)}
-                  className="hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 rounded-full items-center justify-center transition-all duration-150 cursor-pointer select-none text-slate-600 hover:text-slate-900 hover:bg-white bg-white/70 border border-slate-200/60 shadow-2xs"
-                  title="Nearby Places"
-                >
-                  <MapPin size={15} />
                 </button>
               )}
 

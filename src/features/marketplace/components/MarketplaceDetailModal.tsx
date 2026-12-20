@@ -18,7 +18,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
-import { ModalWrapper } from "@/components/common";
+import { MobileNumberText, ModalWrapper } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -356,7 +356,7 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
               {item.contact_number && (
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 pt-1 border-t border-slate-100">
                   <Phone size={13} className="text-indigo-600 shrink-0" />
-                  <span>{item.contact_number}</span>
+                  <MobileNumberText value={item.contact_number} />
                 </div>
               )}
             </div>

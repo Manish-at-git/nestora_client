@@ -9,7 +9,7 @@ import {
   Building,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatDate, getTwoLetterInitials } from "@/utils";
+import { formatDate, formatMobileNumber, getTwoLetterInitials } from "@/utils";
 import { resolveMediaUrl } from "@/lib/cloudUploader";
 import type { BoardMember } from "../types";
 
@@ -135,11 +135,11 @@ export const BoardMemberCard: React.FC<BoardMemberCardProps> = ({
             <div className="flex items-center gap-2">
               <Phone size={14} className="text-slate-400 shrink-0" />
               <a
-                href={`tel:${member.contact_number}`}
+                href={`tel:${formatMobileNumber(member.contact_number, "")}`}
                 onClick={(e) => e.stopPropagation()}
                 className="text-slate-600 hover:text-indigo-600 truncate hover:underline"
               >
-                {member.contact_number}
+                {formatMobileNumber(member.contact_number)}
               </a>
             </div>
           )}

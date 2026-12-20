@@ -10,6 +10,7 @@ import {
   Shield,
   Loader2,
 } from "lucide-react";
+import { MobileNumberText } from "@/components/common";
 import { ModalWrapper } from "@/components/common/ModalWrapper";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -204,9 +205,10 @@ export const ViewUserModal: React.FC<ViewUserModalProps> = ({
                 <span className="text-[10px] text-slate-400 uppercase font-semibold block">
                   Phone
                 </span>
-                <span className="text-xs font-semibold text-slate-800 truncate block">
-                  {activeUser.contact_number || "—"}
-                </span>
+                <MobileNumberText
+                  value={activeUser.contact_number}
+                  className="text-xs font-semibold text-slate-800 truncate block"
+                />
               </div>
             </div>
           </div>

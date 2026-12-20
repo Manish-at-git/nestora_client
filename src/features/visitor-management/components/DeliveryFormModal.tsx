@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { FormField, FormModal } from "@/components/common";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { formatMobileNumber } from "@/utils";
 import {
   useCreateDeliveryMutation,
   useLazySearchResidentsQuery,
@@ -33,7 +35,7 @@ export function DeliveryFormModal({ isOpen, onClose, onCreated }: DeliveryFormMo
   const [personName, setPersonName] = useState("");
   const [mobile, setMobile] = useState("");
   const [query, setQuery] = useState("");
-  const [searchedQuery, setSearchedQuery] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedResident, setSelectedResident] = useState<ResidentSearchResult | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [searchResidents, searchState] = useLazySearchResidentsQuery();
@@ -47,7 +49,7 @@ export function DeliveryFormModal({ isOpen, onClose, onCreated }: DeliveryFormMo
     setPersonName("");
     setMobile("");
     setQuery("");
-    setSearchedQuery("");
+    setDropdownOpen(false);
     setSelectedResident(null);
     setErrors({});
   };
@@ -55,26 +57,13 @@ export function DeliveryFormModal({ isOpen, onClose, onCreated }: DeliveryFormMo
   useEffect(() => {
     if (!isOpen) return;
     resetForm();
-  }, [isOpen]);
+    void searchResidents("").unwrap().catch(() => {
+      setErrors((current) => ({ ...current, resident: "Unable to load delivery addresses" }));
+    });
+  }, [isOpen, searchResidents]);
 
   const close = () => {
     if (!isBusy) onClose();
-  };
-
-  const findResident = async () => {
-    const term = query.trim();
-    if (term.length < 2) {
-      setErrors((current) => ({ ...current, resident: "Enter at least two characters" }));
-      return;
-    }
-    setSelectedResident(null);
-    setSearchedQuery("");
-    try {
-      await searchResidents(term).unwrap();
-      setSearchedQuery(term);
-    } catch {
-      setErrors((current) => ({ ...current, resident: "Unable to search residents" }));
-    }
   };
 
   const submitRequest = async () => {
@@ -106,9 +95,23 @@ export function DeliveryFormModal({ isOpen, onClose, onCreated }: DeliveryFormMo
     }
   };
 
-  const residentOptions = searchedQuery === query.trim() && searchedQuery
-    ? searchState.data?.residents || []
-    : [];
+  const allResidents = searchState.data?.residents || [];
+  const filteredResidents = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return [];
+    return allResidents
+      .filter((resident) =>
+        [
+          resident.name,
+          resident.unit_number,
+          resident.block_name,
+          formatMobileNumber(resident.contact_number, ""),
+        ]
+          .filter(Boolean)
+          .some((field) => String(field).toLowerCase().includes(needle)),
+      )
+      .slice(0, 30);
+  }, [allResidents, query]);
 
   return (
     <FormModal
@@ -117,7 +120,7 @@ export function DeliveryFormModal({ isOpen, onClose, onCreated }: DeliveryFormMo
       title="New delivery"
       description="Find the destination resident, then send a delivery approval request."
       size="2xl"
-      bodyClassName="max-h-[72vh] overflow-y-auto"
+      bodyClassName="overflow-visible"
       onSubmit={() => void submitRequest()}
       isSubmitting={createState.isLoading}
       submitText="Send Approval Request"
@@ -166,46 +169,82 @@ export function DeliveryFormModal({ isOpen, onClose, onCreated }: DeliveryFormMo
         <section className="space-y-3 border-t border-slate-100 pt-4">
           <h3 className="text-sm font-semibold text-slate-800">Delivery address</h3>
           <FormField label="Find resident or unit" required error={errors.resident}
-            helperText="Search by name, mobile number, or flat number.">
-            <div className="flex items-center gap-2">
-              <Input className="min-w-0 flex-1" value={query} placeholder="Search resident or flat" disabled={isBusy}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setSearchedQuery("");
-                  setSelectedResident(null);
-                  setErrors((current) => ({ ...current, resident: "" }));
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    void findResident();
-                  }
-                }} />
-              <Button type="button" variant="outline" className="shrink-0"
-                onClick={() => void findResident()} disabled={isBusy || searchState.isFetching}>
-                Search address
-              </Button>
+            helperText="Start typing a resident name, mobile number, block, or flat number.">
+            <div className="relative">
+              <div className="relative">
+                <Input
+                  value={query}
+                  placeholder={searchState.isFetching ? "Loading addresses..." : "Type resident name, mobile, or flat..."}
+                  leftIcon={<Search size={15} />}
+                  className="pr-9"
+                  disabled={isBusy}
+                  onFocus={() => setDropdownOpen(true)}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setDropdownOpen(true);
+                    setSelectedResident(null);
+                    setErrors((current) => ({ ...current, resident: "" }));
+                  }}
+                />
+                {query && !isBusy && (
+                  <button
+                    type="button"
+                    aria-label="Clear selected address"
+                    onClick={() => {
+                      setQuery("");
+                      setSelectedResident(null);
+                      setDropdownOpen(true);
+                      setErrors((current) => ({ ...current, resident: "" }));
+                    }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+
+              <AnimatePresence>
+                {dropdownOpen && !selectedResident && query.trim().length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 6 }}
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    className="absolute left-0 right-0 bottom-full z-50 mb-1.5 max-h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg"
+                  >
+                    {searchState.isFetching && allResidents.length === 0 ? (
+                      <p className="px-3 py-2.5 text-xs text-slate-500">Loading addresses...</p>
+                    ) : filteredResidents.length === 0 ? (
+                      <p className="px-3 py-2.5 text-xs text-slate-500">No matching resident or unit found.</p>
+                    ) : (
+                      filteredResidents.map((resident) => {
+                        const label = `${resident.name} · ${resident.block_name || "Block"} / ${resident.unit_number}`;
+                        const mobileDisplay = formatMobileNumber(resident.contact_number, "");
+                        return (
+                          <button
+                            key={`${resident.user_id}:${resident.unit_id}`}
+                            type="button"
+                            onClick={() => {
+                              setSelectedResident(resident);
+                              setQuery(label);
+                              setDropdownOpen(false);
+                              setErrors((current) => ({ ...current, resident: "" }));
+                            }}
+                            className="flex w-full items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 text-left text-xs last:border-b-0 hover:bg-slate-50 cursor-pointer"
+                          >
+                            <span className="font-medium text-slate-800 truncate">{label}</span>
+                            {mobileDisplay ? (
+                              <span className="shrink-0 text-[11px] text-slate-500">{mobileDisplay}</span>
+                            ) : null}
+                          </button>
+                        );
+                      })
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </FormField>
-          {searchedQuery && searchedQuery === query.trim() && (
-            <FormField label="Resident and unit" required error={errors.resident}>
-              <Select
-                value={selectedResident ? `${selectedResident.user_id}:${selectedResident.unit_id}` : ""}
-                onValueChange={(value) => {
-                  const resident = residentOptions.find((item) => `${item.user_id}:${item.unit_id}` === value);
-                  setSelectedResident(resident || null);
-                  setErrors((current) => ({ ...current, resident: "" }));
-                }}
-                options={residentOptions.map((resident) => ({
-                  value: `${resident.user_id}:${resident.unit_id}`,
-                  label: `${resident.name} · ${resident.block_name || "Block"} / ${resident.unit_number}`,
-                }))}
-                placeholder={residentOptions.length ? "Select resident and unit" : "No residents found"}
-                searchable
-                disabled={isBusy || residentOptions.length === 0}
-              />
-            </FormField>
-          )}
         </section>
       </div>
     </FormModal>

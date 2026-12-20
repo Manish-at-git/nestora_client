@@ -11,6 +11,7 @@ import {
   FileText,
   ExternalLink,
 } from "lucide-react";
+import { MobileNumberText } from "@/components/common";
 import { ModalWrapper } from "@/components/common/ModalWrapper";
 import { Button } from "@/components/ui/button";
 import type { Employee } from "../types";
@@ -131,7 +132,7 @@ export const ViewEmployeeModal: React.FC<ViewEmployeeModalProps> = ({
             </p>
             <p className="text-xs font-medium text-slate-800 mt-0.5 flex items-center gap-1.5 truncate">
               <Phone size={12} className="text-slate-400" />
-              {activeEmployee.contact_number || "—"}
+              <MobileNumberText value={activeEmployee.contact_number} />
             </p>
           </div>
 
@@ -198,7 +199,7 @@ export const ViewEmployeeModal: React.FC<ViewEmployeeModalProps> = ({
               {activeEmployee.emergency_contact_number && (
                 <span className="font-mono text-slate-600 flex items-center gap-1">
                   <Phone size={11} className="text-slate-400" />
-                  {activeEmployee.emergency_contact_number}
+                  <MobileNumberText value={activeEmployee.emergency_contact_number} />
                 </span>
               )}
             </div>

@@ -272,11 +272,11 @@ export const UserProfilePage: React.FC = () => {
           <h2 className="text-base font-semibold text-slate-900">Notification preferences</h2>
           <div className="mt-4 flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-slate-800">Visitor gate notifications</p>
-              <p className="mt-1 text-xs text-slate-500">Alerts when Security registers a visitor for your unit. Other notifications are unaffected.</p>
+              <p className="text-sm font-medium text-slate-800">Delivery &amp; visitor approval ringtone</p>
+              <p className="mt-1 text-xs text-slate-500">Play a call-style ringtone alert when Security requests your approval for a visitor or delivery.</p>
             </div>
             <Switch
-              aria-label="Visitor gate notifications"
+              aria-label="Delivery and visitor approval ringtone"
               checked={profileData?.visitor_gate_notifications_enabled ?? true}
               onCheckedChange={handleVisitorGateNotificationChange}
               disabled={isSavingVisitorPreference}

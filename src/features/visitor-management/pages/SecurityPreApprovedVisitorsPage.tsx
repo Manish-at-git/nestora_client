@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CalendarDays, DoorOpen, Search, UserRound } from "lucide-react";
+import { CalendarDays, DoorOpen, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { AccessRestricted, DataTable, FormField, FormModal, StatusPill, type Column } from "@/components/common";
@@ -27,14 +27,12 @@ const statusVariant = (status: VisitorPassStatus) => {
 export const SecurityPreApprovedVisitorsPage: React.FC = () => {
   const { account } = useAuth();
   const navigate = useNavigate();
-  const [search, setSearch] = useState("");
   const [selectedPass, setSelectedPass] = useState<PreApprovedVisitor | null>(null);
   const [gate, setGate] = useState("");
   const [otp, setOtp] = useState("");
   const [remarks, setRemarks] = useState("");
-  const query = search.trim();
   const isSecurity = isVisitorOperationsRole(account?.role_code);
-  const { data, isLoading, isFetching } = useGetSecurityPreApprovedVisitorsQuery(query || undefined, {
+  const { data, isLoading, isFetching } = useGetSecurityPreApprovedVisitorsQuery(undefined, {
     skip: !isSecurity,
   });
   const [checkIn, { isLoading: isCheckingIn }] = useCheckInPreApprovedVisitorMutation();
@@ -153,23 +151,16 @@ export const SecurityPreApprovedVisitorsPage: React.FC = () => {
 
   return (
     <>
-      <div className="mb-4 max-w-md">
-        <Input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search name, mobile, unit, pass code, or OTP"
-          leftIcon={<Search size={15} />}
-        />
-      </div>
       <DataTable
         data={data?.visitors || []}
         columns={columns}
+        searchPlaceholder="Search name, mobile, unit, pass code, or OTP..."
         density="compact"
         enablePagination
         pagination={{ isServer: false, pageSize: 10, pageSizeOptions: [10, 25, 50] }}
         isLoading={isLoading || isFetching}
-        emptyTitle={query ? "No matching pre-approved visitors" : "No pre-approved visitors today"}
-        emptyMessage={query ? "Try a visitor name, mobile number, pass code, or OTP." : "Homeowner-created pre-approved visitors for today will appear here."}
+        emptyTitle="No pre-approved visitors today"
+        emptyMessage="Homeowner-created pre-approved visitors for today will appear here."
       />
 
       <FormModal

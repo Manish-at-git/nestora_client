@@ -635,7 +635,7 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
               <FormField label="WhatsApp Number">
                 <Input
                   type="tel"
-                  placeholder="+91 98765 43210"
+                  placeholder="9876543210"
                   value={formData.whatsapp_number || ""}
                   onChange={(e) =>
                     handleFieldChange("whatsapp_number", e.target.value)
@@ -728,7 +728,7 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
                       >
                         <Input
                           type="tel"
-                          placeholder="+91 98765 43210"
+                          placeholder="9876543210"
                           value={contact.mobile}
                           onChange={(e) => {
                             const next = [...contacts];

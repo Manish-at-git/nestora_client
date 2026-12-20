@@ -38,6 +38,7 @@ import { StaffAttendancePage } from "@/features/staff/pages/StaffAttendancePage"
 import { VehicleSearchPage } from "@/features/visitor-management/pages/SecurityGatePages";
 import { CheckInOutPage } from "@/features/visitor-management/pages/CheckInOutPage";
 import { UsersPage } from "@/features/users";
+import { SecurityPatrollingPage } from "@/features/patrols";
 import { MemberDirectoryPage } from "@/features/member-directory";
 import { VendorsPage } from "@/features/vendors";
 import { BankPage } from "@/features/bank";
@@ -516,6 +517,10 @@ export const protectedAppRoutes: AppRoute[] = [
   {
     path: FEATURES.STAFF_ATTENDANCE_REPORT.FEATURE_PATH,
     element: <StaffAttendanceReportPage />,
+  },
+  {
+    path: FEATURES.SECURITY_PATROLLING.FEATURE_PATH,
+    element: <SecurityPatrollingPage />,
   },
   {
     path: FEATURES.INCIDENTS.FEATURE_PATH,

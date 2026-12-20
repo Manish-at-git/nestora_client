@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import { MotionPage } from "@/components/common/MotionWrapper";
+import { AuthVisualPanel } from "../components/AuthVisualPanel";
 import { CodeInput } from "../components/CodeInput";
 import { formatApiErrorDetail } from "@/services/api/apiClient";
 import { useRequestPasswordResetMutation, useVerifyPasswordResetOtpMutation } from "../api/authApi";
@@ -66,11 +67,18 @@ export const ForgotPasswordPage: React.FC = () => {
 
   const loading = requestState.isLoading || verifyState.isLoading;
   return (
-    <div className="min-h-screen flex items-center justify-center px-6">
-      <MotionPage className="w-full max-w-md">
-        <button type="button" onClick={() => (step === "email" ? navigate("/signin") : setStep("email"))} className="text-sm text-muted hover:text-ink inline-flex items-center gap-2 mb-8 cursor-pointer">
-          <ArrowLeft size={14} /> Back
-        </button>
+    <div className="split-screen bg-bg">
+      <AuthVisualPanel />
+
+      <section className="flex items-center justify-center px-4 py-8 sm:px-6 sm:py-16 lg:px-12">
+        <MotionPage className="w-full max-w-md">
+          <div className="mb-6 flex items-center gap-2 sm:mb-10 lg:hidden">
+            <img src="/icon.png" alt="Nestora" className="h-8 w-8 rounded-full object-contain" />
+            <span className="font-display text-xl italic">Nestora</span>
+          </div>
+          <button type="button" onClick={() => (step === "email" ? navigate("/signin") : setStep("email"))} className="text-sm text-muted hover:text-ink inline-flex items-center gap-2 mb-8 cursor-pointer">
+            <ArrowLeft size={14} /> Back
+          </button>
         <p className="uppercase tracking-[0.28em] text-[11px] text-muted mb-3">Account recovery</p>
         <h1 className="font-display text-4xl mb-2">{step === "email" ? "Forgot password." : "Verify your code."}</h1>
         <p className="text-muted mb-8">{step === "email" ? "Enter your registered email and we’ll send a one-time code." : `We sent a 6-digit code to ${email}.`}</p>
@@ -96,8 +104,9 @@ export const ForgotPasswordPage: React.FC = () => {
             {loading ? "Working…" : step === "email" ? "Send code" : "Verify code"}
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform duration-200" />
           </button>
-        </form>
-      </MotionPage>
+          </form>
+        </MotionPage>
+      </section>
     </div>
   );
 };

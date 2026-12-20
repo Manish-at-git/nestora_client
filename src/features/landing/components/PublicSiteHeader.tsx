@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Building2, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { FEATURES } from "@/constants/featureCodes";
 
 export const PublicSiteHeader: React.FC = () => {
@@ -10,9 +10,11 @@ export const PublicSiteHeader: React.FC = () => {
     <header className="sticky top-0 z-30 border-b border-line/80 bg-bg/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-moss text-white shadow-sm transition-transform group-hover:scale-105">
-            <Building2 className="h-5 w-5" />
-          </div>
+          <img
+            src="/icon.png"
+            alt="Nestora"
+            className="h-9 w-9 rounded-xl object-contain transition-transform group-hover:scale-105"
+          />
           <div>
             <span className="font-display text-xl font-bold tracking-tight text-ink">
               Nestora
@@ -26,12 +28,16 @@ export const PublicSiteHeader: React.FC = () => {
         <div className="hidden md:flex items-center gap-3">
           <Link
             to="/signup"
+            state={{ fromLanding: true }}
+            onClick={() => sessionStorage.setItem("nestora_from_landing", "1")}
             className="inline-flex items-center rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink hover:border-moss/40 hover:bg-moss-soft/30 transition-colors"
           >
             Sign Up
           </Link>
           <Link
             to={FEATURES.SIGNIN.FEATURE_PATH}
+            state={{ fromLanding: true }}
+            onClick={() => sessionStorage.setItem("nestora_from_landing", "1")}
             className="inline-flex items-center gap-1.5 rounded-xl bg-moss px-4 py-2 text-xs font-semibold text-white shadow-primary hover:bg-moss-hover transition-colors"
           >
             Sign In
@@ -54,7 +60,11 @@ export const PublicSiteHeader: React.FC = () => {
           <div className="flex flex-col gap-2">
             <Link
               to={FEATURES.SIGNIN.FEATURE_PATH}
-              onClick={() => setMobileOpen(false)}
+              state={{ fromLanding: true }}
+              onClick={() => {
+                sessionStorage.setItem("nestora_from_landing", "1");
+                setMobileOpen(false);
+              }}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-moss px-4 py-2.5 text-xs font-semibold text-white"
             >
               Sign In
@@ -62,7 +72,11 @@ export const PublicSiteHeader: React.FC = () => {
             </Link>
             <Link
               to="/signup"
-              onClick={() => setMobileOpen(false)}
+              state={{ fromLanding: true }}
+              onClick={() => {
+                sessionStorage.setItem("nestora_from_landing", "1");
+                setMobileOpen(false);
+              }}
               className="inline-flex items-center justify-center rounded-xl border border-line bg-bg px-4 py-2.5 text-xs font-semibold text-ink"
             >
               Sign Up

@@ -1,9 +1,11 @@
 import React, { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { Plus, Search, Calendar } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppSelector } from "@/app/hooks";
+import { FEATURES } from "@/constants/featureCodes";
 import { useAuth } from "@/context/AuthContext";
 import { usePermission } from "@/hooks/usePermission";
 import { usePageHeader } from "@/hooks/usePageHeader";
@@ -35,6 +37,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
   selectedAssociationId,
   adminAssociations = [],
 }) => {
+  const navigate = useNavigate();
   const { account } = useAuth();
   const globalActiveAssociationId = useAppSelector(
     (state) => state.ui.activeAssociationId
@@ -261,12 +264,18 @@ export const EventsPage: React.FC<EventsPageProps> = ({
               canEdit={canEdit(ev)}
               canDelete={canDelete(ev)}
               canManagePasses={userIsAdmin || userIsBoard}
+              showEventReport={userIsBoard}
               onEdit={(e) => {
                 setEditingEvent(e);
                 setIsFormOpen(true);
               }}
               onDelete={handleDelete}
               onOverview={(e) => setViewingEvent(e)}
+              onShowReport={(e) =>
+                navigate(
+                  `${FEATURES.EVENT_PASSES_REPORT.FEATURE_PATH}?eventId=${encodeURIComponent(String(e.id))}`
+                )
+              }
             />
           ))}
         </div>

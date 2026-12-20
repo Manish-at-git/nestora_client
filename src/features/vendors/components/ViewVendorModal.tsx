@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { ModalWrapper } from "@/components/common/ModalWrapper";
 import { Button } from "@/components/ui/button";
-import { StatusPill } from "@/components/common";
+import { MobileNumberText, StatusPill } from "@/components/common";
 import type { Vendor } from "../types";
 
 export interface ViewVendorModalProps {
@@ -337,15 +337,17 @@ export const ViewVendorModal: React.FC<ViewVendorModalProps> = ({
               {(activeVendor.contact_number || activeVendor.mobile_number) && (
                 <div className="flex items-center gap-2 text-slate-700 font-medium">
                   <Phone size={13} className="text-slate-400 shrink-0" />
-                  <span>
-                    {activeVendor.contact_number || activeVendor.mobile_number}
-                  </span>
+                  <MobileNumberText
+                    value={activeVendor.contact_number || activeVendor.mobile_number}
+                  />
                 </div>
               )}
               {activeVendor.whatsapp_number && (
                 <div className="flex items-center gap-2 text-emerald-700 font-medium">
                   <Phone size={13} className="text-emerald-500 shrink-0" />
-                  <span>WhatsApp: {activeVendor.whatsapp_number}</span>
+                  <span>
+                    WhatsApp: <MobileNumberText value={activeVendor.whatsapp_number} />
+                  </span>
                 </div>
               )}
               {activeVendor.website && (

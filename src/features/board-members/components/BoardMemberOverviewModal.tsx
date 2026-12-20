@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { ModalWrapper } from "@/components/common/ModalWrapper";
 import { Button } from "@/components/ui/button";
-import { formatDate, getTwoLetterInitials } from "@/utils";
+import { formatDate, formatMobileNumber, getTwoLetterInitials } from "@/utils";
 import { resolveMediaUrl } from "@/lib/cloudUploader";
 import type { BoardMember } from "../types";
 
@@ -144,10 +144,10 @@ export const BoardMemberOverviewModal: React.FC<BoardMemberOverviewModalProps> =
               <div className="min-w-0 flex-1">
                 <p className="text-slate-400 font-medium mb-0.5">Contact Number</p>
                 <a
-                  href={`tel:${member.contact_number}`}
+                  href={`tel:${formatMobileNumber(member.contact_number, "")}`}
                   className="text-slate-800 font-semibold hover:text-slate-600 truncate block hover:underline"
                 >
-                  {member.contact_number}
+                  {formatMobileNumber(member.contact_number)}
                 </a>
               </div>
             </div>

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, Building2, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { formatApiErrorDetail } from "@/services/api/apiClient";
 import { MotionPage } from "@/components/common/MotionWrapper";
@@ -10,6 +10,10 @@ import { AuthVisualPanel } from "../components/AuthVisualPanel";
 export const SignInPage: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromLanding = Boolean(
+    (location.state as { fromLanding?: boolean } | null)?.fromLanding,
+  );
   const [form, setForm] = useState({ email: "", password: "" });
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -39,21 +43,30 @@ export const SignInPage: React.FC = () => {
       <section className="flex items-center justify-center px-4 py-8 sm:px-6 sm:py-16 lg:px-12">
         <MotionPage className="w-full max-w-md" data-testid="signin-form">
           <div className="mb-6 flex items-center gap-2 sm:mb-10 lg:hidden">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-moss text-white">
-              <Building2 size={16} />
-            </div>
+            <img src="/icon.png" alt="Nestora" className="h-8 w-8 rounded-full object-contain" />
             <span className="font-display text-xl italic">Nestora</span>
           </div>
 
           <form onSubmit={submit}>
-            <button
-              type="button"
-              onClick={() => navigate("/login")}
-              className="text-sm text-muted hover:text-ink inline-flex items-center gap-2 mb-8 cursor-pointer"
-              data-testid="signin-back"
-            >
-              <ArrowLeft size={14} /> Back to code entry
-            </button>
+            {fromLanding ? (
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                className="text-sm text-muted hover:text-ink inline-flex items-center gap-1.5 mb-8 cursor-pointer"
+                data-testid="signin-back-home"
+              >
+                <ArrowLeft size={14} /> Back to home
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate("/login")}
+                className="text-sm text-muted hover:text-ink inline-flex items-center gap-2 mb-8 cursor-pointer"
+                data-testid="signin-back"
+              >
+                <ArrowLeft size={14} /> Back to code entry
+              </button>
+            )}
             <p className="uppercase tracking-[0.28em] text-[11px] text-muted mb-3">
               Sign in with email
             </p>

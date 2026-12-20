@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Shield, CheckCircle2, User } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MobileNumberText } from "@/components/common";
 import { isSuperAdmin } from "@/lib/utils";
 import { UserDetails, FamilyMember, UnitHomeowner } from "../types";
 
@@ -60,7 +61,7 @@ export const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
       },
       {
         label: "Contact Number",
-        value: userDetails?.contact_number || "-",
+        value: <MobileNumberText value={userDetails?.contact_number} fallback="-" />,
       },
       {
         label: "System Role Code",
@@ -112,11 +113,11 @@ export const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
     },
     {
       label: "Contact Number",
-      value: currentMember?.contact_number || "-",
+      value: <MobileNumberText value={currentMember?.contact_number} fallback="-" />,
     },
     {
       label: "Alternative Contact Number",
-      value: currentMember?.alt_contact_number || "-",
+      value: <MobileNumberText value={currentMember?.alt_contact_number} fallback="-" />,
     }
   ];
 

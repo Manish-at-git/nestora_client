@@ -268,6 +268,7 @@ export const GateConsolePage: React.FC = () => {
             <FormField label="Visitor Name" required>
               <Input
                 value={visitorName}
+                placeholder="Enter visitor name"
                 disabled={Boolean(visitId)}
                 onChange={(event) => setVisitorName(event.target.value)}
               />
@@ -275,6 +276,7 @@ export const GateConsolePage: React.FC = () => {
             <FormField label="Mobile Number" required>
               <Input
                 value={mobile}
+                placeholder="Enter 10-digit mobile number"
                 inputMode="numeric"
                 maxLength={10}
                 disabled={Boolean(visitId)}
@@ -293,6 +295,7 @@ export const GateConsolePage: React.FC = () => {
             <FormField label="Vehicle Number">
               <Input
                 value={vehicleNumber}
+                placeholder="e.g. GJ01AB1234 (optional)"
                 disabled={Boolean(visitId)}
                 onChange={(event) => setVehicleNumber(event.target.value)}
               />
@@ -300,6 +303,7 @@ export const GateConsolePage: React.FC = () => {
             <FormField label="Purpose" required>
               <Input
                 value={purpose}
+                placeholder="e.g. Family visit, maintenance, delivery"
                 disabled={Boolean(visitId)}
                 onChange={(event) => setPurpose(event.target.value)}
               />

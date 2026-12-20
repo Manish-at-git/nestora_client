@@ -46,3 +46,29 @@ export const formatDateTime = (
 
   return date.toLocaleDateString(undefined, options || defaultOptions);
 };
+
+/**
+ * Formats a mobile number to a clean 10-digit string without country code (+91 / 91).
+ */
+export const formatMobileNumber = (
+  value?: string | null,
+  fallback = "—",
+): string => {
+  if (!value) return fallback;
+  const trimmed = String(value).trim();
+  if (!trimmed) return fallback;
+
+  const digits = trimmed.replace(/\D/g, "");
+  if (!digits) return fallback;
+
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return digits.slice(2);
+  }
+  if (digits.length === 11 && digits.startsWith("0")) {
+    return digits.slice(1);
+  }
+  if (digits.length > 10 && digits.startsWith("91")) {
+    return digits.slice(2, 12);
+  }
+  return digits.length > 10 ? digits.slice(-10) : digits;
+};

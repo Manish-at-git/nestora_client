@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from "react";
-import { Download, QrCode, Search, Ticket } from "lucide-react";
-import { AccessRestricted, DataTable, StatusPill, type Column } from "@/components/common";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Download, QrCode, Search, Ticket } from "lucide-react";
+import { AccessRestricted, DataTable, EmptyState, StatusPill, type Column } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAppSelector } from "@/app/hooks";
+import { FEATURES } from "@/constants/featureCodes";
 import { ROLE_CODE } from "@/constants/roleCodes";
 import { useAuth } from "@/context/AuthContext";
 import { usePageHeader } from "@/hooks/usePageHeader";
@@ -23,28 +25,31 @@ const csvCell = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}
 
 export const EventPassReportPage: React.FC = () => {
   const { account } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const selectedEventId = searchParams.get("eventId")?.trim() || "";
   const activeAssociationId = useAppSelector((state) => state.ui.activeAssociationId);
   const isAuthorized = Boolean(account?.role_code && ALLOWED_ROLES.has(account.role_code));
-  const [selectedEventId, setSelectedEventId] = useState("ALL");
   const [attendanceFilter, setAttendanceFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("booked");
-
-  usePageHeader({
-    title: "Event Pass Report",
-    description: "Track who booked event passes, who attended, and who scanned each pass.",
-  });
 
   const reportQuery = useGetEventPassesReportQuery(
     {
       eventId: selectedEventId,
       associationId: activeAssociationId || undefined,
     },
-    { skip: !isAuthorized },
+    { skip: !isAuthorized || !selectedEventId },
   );
 
   const report = reportQuery.data;
   const events = report?.events || [];
+  const selectedEvent = events.find((e) => String(e.id) === selectedEventId);
+
+  usePageHeader({
+    title: selectedEvent ? `${selectedEvent.title} — Event Report` : "Event Report",
+    description: "Track who booked event passes, who attended, and who scanned each pass.",
+  });
 
   const filteredPasses = useMemo(() => {
     const passes = report?.passes || [];
@@ -329,8 +334,50 @@ export const EventPassReportPage: React.FC = () => {
 
   const summary = report?.summary;
 
+  if (!isAuthorized) {
+    return <AccessRestricted moduleName="Event Report" showAction />;
+  }
+
+  if (!selectedEventId) {
+    return (
+      <EmptyState
+        icon={Ticket}
+        title="Select an event to view its report"
+        description="Open an event from the Events page and click Show Event Report to inspect its passes and check-ins."
+        action={
+          <Button type="button" onClick={() => navigate(FEATURES.EVENTS.FEATURE_PATH)}>
+            <ArrowLeft size={15} className="mr-1.5" /> Back to Events
+          </Button>
+        }
+        className="min-h-[380px]"
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate(FEATURES.EVENTS.FEATURE_PATH)}
+            title="Back to events"
+          >
+            <ArrowLeft size={18} />
+          </Button>
+          <div>
+            <h2 className="text-xl font-semibold text-slate-900">
+              {selectedEvent?.title || "Event Pass Report"}
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-500">
+              Event pass bookings, check-ins, and scan logs
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Summary Cards */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4">
@@ -358,18 +405,6 @@ export const EventPassReportPage: React.FC = () => {
       {/* Filters */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="w-64">
-            <Select
-              value={selectedEventId}
-              onValueChange={setSelectedEventId}
-              options={[
-                { value: "ALL", label: "All Events" },
-                ...events.map((e) => ({ value: e.id, label: e.title })),
-              ]}
-              placeholder="Filter by event"
-              searchable
-            />
-          </div>
           {activeTab === "booked" && (
             <div className="w-48">
               <Select

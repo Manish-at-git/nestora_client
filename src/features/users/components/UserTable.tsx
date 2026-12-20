@@ -14,7 +14,7 @@ import {
   Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DataTable, Column, StatusPill } from "@/components/common";
+import { DataTable, Column, MobileNumberText, StatusPill } from "@/components/common";
 import { usePermission } from "@/hooks/usePermission";
 import { toast } from "sonner";
 import { useSendActivationCodeMutation } from "../api/usersApi";
@@ -127,7 +127,7 @@ export const UserTable: React.FC<UserTableProps> = ({
             {row.contact_number ? (
               <div className="flex items-center gap-1.5 text-[11px] text-slate-500 truncate">
                 <Phone className="w-3 h-3 text-slate-400 shrink-0" />
-                <span className="truncate">{row.contact_number}</span>
+                <MobileNumberText value={row.contact_number} className="truncate" />
               </div>
             ) : !row.email ? (
               <span className="text-xs text-slate-400 italic">
