@@ -5,7 +5,7 @@ import apiClient, {
 } from "@/services/api/apiClient";
 import { store } from "@/app/store";
 import { baseApi } from "@/services/api/baseApi";
-import type { Account, RolePermission, UserProfile } from "@/types/auth";
+import type { Account, RolePermission, UserProfile, UserUnitOption } from "@/types/auth";
 import {
   connectSocket,
   disconnectSocket,
@@ -27,6 +27,9 @@ interface SessionAccount {
   role_code: string;
   association_id?: string | null;
   association_name?: string | null;
+  active_user_id?: string | null;
+  available_units?: UserUnitOption[];
+  requires_unit_selection?: boolean;
   allowed_features?: string[];
   subscription_status?: Account["subscription_status"];
   trial_days?: number;
@@ -54,6 +57,7 @@ interface AuthContextType {
   setAuthToken: (token: string, acct?: Account, prof?: UserProfile) => Promise<void>;
   connectRealtime: () => Promise<void>;
   refresh: () => Promise<void>;
+  selectUnit: (userId: string) => Promise<Account>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -71,6 +75,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     role_code: account.role_code,
     association_id: account.association_id || undefined,
     association_name: account.association_name || undefined,
+    active_user_id: account.active_user_id || undefined,
+    available_units: account.available_units || [],
+    requires_unit_selection: Boolean(account.requires_unit_selection),
     allowed_features: account.allowed_features || [],
     subscription_status: account.subscription_status,
     trial_days: account.trial_days,
@@ -176,9 +183,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     disconnectSocket();
   };
 
+  const selectUnit = async (userId: string): Promise<Account> => {
+    const res = await apiClient.post<ApiResponse<SessionAccount>>("/auth/select-unit", {
+      user_id: userId,
+    });
+    const nextAccount = toClientAccount(res.data.data);
+    store.dispatch(baseApi.util.resetApiState());
+    setAccount(nextAccount);
+    setProfile({
+      id: nextAccount.id,
+      name: nextAccount.name || nextAccount.email,
+      email: nextAccount.email,
+      association_name: nextAccount.association_name,
+    });
+    return nextAccount;
+  };
+
   return (
     <AuthContext.Provider
-      value={{ account, profile, checking, login, logout, setAuthToken, connectRealtime, refresh }}
+      value={{
+        account,
+        profile,
+        checking,
+        login,
+        logout,
+        setAuthToken,
+        connectRealtime,
+        refresh,
+        selectUnit,
+      }}
     >
       {children}
     </AuthContext.Provider>

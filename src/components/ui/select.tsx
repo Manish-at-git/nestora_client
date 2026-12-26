@@ -270,6 +270,12 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     const handleValueChange = (newVal: string) => {
       const resolvedVal = newVal === EMPTY_VALUE_SENTINEL ? "" : newVal;
 
+      // Ignore synthetic change events dispatched by Radix SelectBubbleInput when
+      // controlled options load asynchronously and match the current value.
+      if (value !== undefined && resolvedVal === currentValue && !isOpen) {
+        return;
+      }
+
       if (value === undefined) {
         setUncontrolledValue(resolvedVal);
       }

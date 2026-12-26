@@ -44,8 +44,11 @@ const PUBLIC_API_PATHS = [
   "/events/passes/",
 ];
 
-const isPublicApiRequest = (url = ""): boolean => {
+const isPublicApiRequest = (url = "", method = "get"): boolean => {
   const path = url.split("?")[0].replace(/^https?:\/\/[^/]+/, "");
+  if (method.toLowerCase() === "post" && (path === "/enquiries" || path.endsWith("/enquiries"))) {
+    return true;
+  }
   return (
     PUBLIC_API_PATHS.some((publicPath) => path === publicPath || path.endsWith(publicPath)) ||
     path.includes("/public/visitor-passes/") ||
@@ -102,7 +105,7 @@ export const apiClient = axios.create({
 // Request Interceptor: Add double-submit CSRF protection to cookie-authenticated writes.
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    if (!isPublicApiRequest(config.url) && !hasAuthenticatedSession) {
+    if (!isPublicApiRequest(config.url, config.method) && !hasAuthenticatedSession) {
       const error = new Error("Authentication is required before calling this API") as Error & {
         code?: string;
       };

@@ -8,6 +8,7 @@ import {
   UpgradePlanModal,
   PlanExpiredModal,
   NotificationDropdown,
+  UnitSelectionModal,
 } from "@/components/common";
 import { SecurityQrScannerModal } from "@/features/visitor-management/components";
 import { Select } from "@/components/ui/select";
@@ -56,7 +57,7 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
   children,
   associationAllowedFeatures,
 }) => {
-  const { account, profile, logout } = useAuth();
+  const { account, profile, logout, selectUnit } = useAuth();
   useFeatureRefresh(Boolean(account));
   const navigate = useNavigate();
   const location = useLocation();
@@ -121,6 +122,11 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
         return {
           title: "Security Gatehouse",
           description: "Visitor approvals, entry logs, and patrol monitoring.",
+        };
+      case ROLE_CODE.STAFF:
+        return {
+          title: "Staff Dashboard",
+          description: "View your account status and workplace details.",
         };
       case ROLE_CODE.ACCOUNTANT:
         return {
@@ -494,6 +500,15 @@ export const RoleLayout: React.FC<RoleLayoutProps> = ({
         associationName={account?.association_name}
         state={account?.subscription_status?.toLowerCase() === "inactive" ? "inactive" : "expired"}
         onAction={() => void logout()}
+      />
+      <UnitSelectionModal
+        isOpen={Boolean(account?.requires_unit_selection)}
+        units={account?.available_units || []}
+        activeUserId={account?.active_user_id}
+        mandatory
+        onSelect={async (userId) => {
+          await selectUnit(userId);
+        }}
       />
       {isSecurityRole && (
         <SecurityQrScannerModal

@@ -26,6 +26,18 @@ export interface RolePermission {
   included_in_plan?: boolean;
 }
 
+export interface UserUnitOption {
+  user_id: string;
+  association_id?: string | null;
+  association_name?: string | null;
+  block_id?: string | null;
+  block_name?: string | null;
+  unit_id?: string | null;
+  unit_number?: string | null;
+  role_code?: string | null;
+  role_name?: string | null;
+}
+
 export interface Account {
   id: string;
   email: string;
@@ -39,6 +51,9 @@ export interface Account {
   is_subscription_expired?: boolean;
   association_id?: string;
   association_name?: string;
+  active_user_id?: string | null;
+  available_units?: UserUnitOption[];
+  requires_unit_selection?: boolean;
   country?: string;
   assessment_total_due?: number | string;
   status?: string;

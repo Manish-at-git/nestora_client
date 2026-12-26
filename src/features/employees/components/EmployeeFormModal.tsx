@@ -310,12 +310,14 @@ export const EmployeeFormModal: React.FC<EmployeeFormModalProps> = ({
     ROLES_STRING.BOARD_MEMBER,
     ROLES_STRING.COMMITTEE_MEMBER,
     ROLES_STRING.SUPER_ADMIN,
+    ROLES_STRING.SECURITY,
+    "staff",
   ]);
 
   const platformRoles = roles.filter(
     (r) =>
       Boolean(r.is_active) &&
-      !EXCLUDED_PLATFORM_ROLE_CODES.has(r.code)
+      !EXCLUDED_PLATFORM_ROLE_CODES.has(r.code?.toLowerCase())
   );
 
   return (

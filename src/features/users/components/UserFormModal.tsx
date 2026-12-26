@@ -398,6 +398,9 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
           unit_id: requiresResidence ? unitId : undefined,
         }).unwrap();
 
+        if ((res as any)?.warning) {
+          toast.warning((res as any).warning);
+        }
         if (res.activation_code) {
           setCreatedCode(res.activation_code);
           toast.success("User account registered with activation code!");
@@ -409,7 +412,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
       } else {
         if (!userToEdit) return;
 
-        await updateUser({
+        const updateRes = await updateUser({
           userId: userToEdit.user_id,
           data: {
             email: formData.email.trim().toLowerCase(),
@@ -420,6 +423,9 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({
           },
         }).unwrap();
 
+        if ((updateRes as any)?.warning) {
+          toast.warning((updateRes as any).warning);
+        }
         toast.success("User updated successfully!");
         onSuccess?.();
         onClose();

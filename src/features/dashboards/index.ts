@@ -7,5 +7,6 @@ export * from "./board-member/BoardMemberDashboard";
 export * from "./tenant/TenantDashboard";
 export * from "./committee/CommitteeMemberDashboard";
 export * from "./security/SecurityDashboard";
+export * from "./staff/StaffDashboard";
 export * from "./accountant/AccountantDashboard";
 export * from "./member/MemberDashboard";

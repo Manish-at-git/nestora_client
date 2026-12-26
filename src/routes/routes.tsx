@@ -43,6 +43,7 @@ import { MemberDirectoryPage } from "@/features/member-directory";
 import { VendorsPage } from "@/features/vendors";
 import { BankPage } from "@/features/bank";
 import { EmailTemplatesPage } from "@/features/email-templates";
+import { EnquiriesPage } from "@/features/enquiries";
 import { NearbyPlacesPage } from "@/features/nearby-places";
 import { ChatPoolPage } from "@/features/chat-pool";
 import { FinancialsPage } from "@/features/financials";
@@ -405,6 +406,11 @@ export const protectedAppRoutes: AppRoute[] = [
   {
     path: FEATURES.EMAIL_TEMPLATES.FEATURE_PATH,
     element: <EmailTemplatesPage />,
+    allowedRoles: [ROLE_CODE.SUPER_ADMIN],
+  },
+  {
+    path: FEATURES.ENQUIRIES.FEATURE_PATH,
+    element: <EnquiriesPage />,
     allowedRoles: [ROLE_CODE.SUPER_ADMIN],
   },
   {

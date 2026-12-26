@@ -8,6 +8,7 @@ export const ROLE_CODE = {
   TENANT: "tenant",
   ACCOUNTANT: "accountant",
   SECURITY: "security",
+  STAFF: "staff",
   CSR: "csr",
 } as const;
 

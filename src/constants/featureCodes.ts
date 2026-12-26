@@ -35,6 +35,11 @@ export const FEATURES = {
     FEATURE_PATH: "/email-templates",
     FEATURE_LABEL: "Email Templates",
   },
+  ENQUIRIES: {
+    FEATURE_CODE: "enquiries",
+    FEATURE_PATH: "/enquiries",
+    FEATURE_LABEL: "Enquiries",
+  },
   NEARBY_PLACES: {
     FEATURE_CODE: "nearby_places",
     FEATURE_PATH: "/nearby-places",

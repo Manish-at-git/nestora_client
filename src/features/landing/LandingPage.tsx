@@ -25,28 +25,36 @@ const CORE_FEATURES = [
     title: "Gate & Visitor Control",
     description:
       "Issue QR passes for expected guests, approve or hold deliveries at the gate, and log daily staff entry and exit.",
-    accent: "bg-moss-soft text-moss",
+    accent: "bg-moss-soft text-moss ring-1 ring-moss/15",
+    topBar: "bg-moss",
+    hoverBorder: "hover:border-moss/35",
   },
   {
     icon: Wallet,
     title: "Dues & Association Accounting",
     description:
       "Collect monthly maintenance via wallet or UPI, track overdue balances, and generate balance sheets and income statements.",
-    accent: "bg-clay-soft text-clay",
+    accent: "bg-clay-soft text-clay ring-1 ring-clay/20",
+    topBar: "bg-clay",
+    hoverBorder: "hover:border-clay/35",
   },
   {
     icon: CalendarDays,
     title: "Events, Passes & Amenities",
     description:
       "Reserve shared amenities, issue digital event passes with gate check-in, and publish community announcements and polls.",
-    accent: "bg-moss-soft text-moss",
+    accent: "bg-moss-soft text-moss ring-1 ring-moss/15",
+    topBar: "bg-moss",
+    hoverBorder: "hover:border-moss/35",
   },
   {
     icon: Users,
     title: "Directory & Board Governance",
     description:
       "Maintain an association-scoped directory of homeowners, tenants, and board members alongside tasks, meetings, and service tickets.",
-    accent: "bg-clay-soft text-clay",
+    accent: "bg-clay-soft text-clay ring-1 ring-clay/20",
+    topBar: "bg-clay",
+    hoverBorder: "hover:border-clay/35",
   },
 ];
 
@@ -76,6 +84,11 @@ const SERVICES_SLIDES = [
     description:
       "Pre-approve guests with instant QR passes, verify entry at the gate, and keep a real-time log of every visitor.",
     highlights: ["One-tap QR passes", "Real-time gate alerts", "Complete entry logs"],
+    iconStyle: "bg-moss-soft text-moss ring-1 ring-moss/15",
+    tagStyle: "border-moss/20 bg-moss-soft/60 text-moss",
+    checkStyle: "text-moss",
+    topBar: "bg-moss",
+    hoverBorder: "hover:border-moss/35",
   },
   {
     icon: PackageCheck,
@@ -84,6 +97,11 @@ const SERVICES_SLIDES = [
     description:
       "Receive instant alerts when a parcel arrives at the gate, approve or hold deliveries remotely, and track handoffs.",
     highlights: ["Instant resident approval", "Gate-to-door tracking", "Photo & OTP verification"],
+    iconStyle: "bg-clay-soft text-clay ring-1 ring-clay/20",
+    tagStyle: "border-clay/20 bg-clay-soft/60 text-clay",
+    checkStyle: "text-clay",
+    topBar: "bg-clay",
+    hoverBorder: "hover:border-clay/35",
   },
   {
     icon: FileSpreadsheet,
@@ -92,6 +110,11 @@ const SERVICES_SLIDES = [
     description:
       "Manage monthly maintenance dues, online payments, delinquency tracking, balance sheets, and income statements.",
     highlights: ["Automated invoicing", "Wallet & UPI payments", "Audit-ready reports"],
+    iconStyle: "bg-moss-soft text-moss ring-1 ring-moss/15",
+    tagStyle: "border-moss/20 bg-moss-soft/60 text-moss",
+    checkStyle: "text-moss",
+    topBar: "bg-moss",
+    hoverBorder: "hover:border-moss/35",
   },
   {
     icon: Wrench,
@@ -100,6 +123,11 @@ const SERVICES_SLIDES = [
     description:
       "Log maintenance tickets with status updates, assign vendors, and track daily staff attendance across shifts.",
     highlights: ["Ticket lifecycle tracking", "Vendor coordination", "Daily staff logs"],
+    iconStyle: "bg-clay-soft text-clay ring-1 ring-clay/20",
+    tagStyle: "border-clay/20 bg-clay-soft/60 text-clay",
+    checkStyle: "text-clay",
+    topBar: "bg-clay",
+    hoverBorder: "hover:border-clay/35",
   },
   {
     icon: KeyRound,
@@ -108,6 +136,11 @@ const SERVICES_SLIDES = [
     description:
       "Book clubhouses and shared spaces conflict-free, host community events, and manage digital event passes.",
     highlights: ["Slot-based booking", "Digital event passes", "Attendance reports"],
+    iconStyle: "bg-moss-soft text-moss ring-1 ring-moss/15",
+    tagStyle: "border-moss/20 bg-moss-soft/60 text-moss",
+    checkStyle: "text-moss",
+    topBar: "bg-moss",
+    hoverBorder: "hover:border-moss/35",
   },
   {
     icon: Bell,
@@ -116,6 +149,11 @@ const SERVICES_SLIDES = [
     description:
       "Broadcast notices, run community polls, and connect residents and board members in an organized directory.",
     highlights: ["Instant notices", "Interactive polls", "Unit-wise directory"],
+    iconStyle: "bg-clay-soft text-clay ring-1 ring-clay/20",
+    tagStyle: "border-clay/20 bg-clay-soft/60 text-clay",
+    checkStyle: "text-clay",
+    topBar: "bg-clay",
+    hoverBorder: "hover:border-clay/35",
   },
 ];
 
@@ -182,21 +220,29 @@ export const LandingPage: React.FC = () => {
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="mx-auto max-w-4xl px-6 pt-20 pb-24 text-center md:pt-28 md:pb-28">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-moss">
-            Nestora Community Platform
-          </p>
+        <section className="relative overflow-hidden bg-gradient-to-b from-moss-soft/35 via-bg to-bg">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-moss-soft/50 blur-3xl"
+          />
 
-          <h1 className="mt-5 font-display text-4xl font-bold leading-[1.15] tracking-tight text-ink sm:text-5xl">
-            One organized workspace for{" "}
-            <span className="italic text-moss">residential communities</span>.
-          </h1>
+          <div className="relative mx-auto max-w-4xl px-6 pt-20 pb-24 text-center md:pt-28 md:pb-28">
+            <p className="inline-flex items-center gap-2 rounded-full border border-moss/20 bg-moss-soft/70 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-moss">
+              <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden="true" />
+              Nestora Community Platform
+            </p>
 
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            Manage gate security, maintenance dues, financial reports, and resident
-            communication in one place—built for associations, boards, and everyday
-            homeowners.
-          </p>
+            <h1 className="mt-6 font-display text-4xl font-bold leading-[1.15] tracking-tight text-ink sm:text-5xl">
+              One organized workspace for{" "}
+              <span className="italic text-moss">residential communities</span>.
+            </h1>
+
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+              Manage gate security, maintenance dues, financial reports, and resident
+              communication in one place—built for associations, boards, and everyday
+              homeowners.
+            </p>
+          </div>
         </section>
 
         {/* Services Slider */}
@@ -209,7 +255,8 @@ export const LandingPage: React.FC = () => {
           <div className="mx-auto max-w-6xl px-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="max-w-xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-moss">
+                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-moss">
+                  <span className="h-1.5 w-1.5 rounded-full bg-moss" aria-hidden="true" />
                   Available Services
                 </p>
                 <h2 className="mt-2 font-display text-3xl font-bold text-ink sm:text-4xl">
@@ -222,7 +269,7 @@ export const LandingPage: React.FC = () => {
                   type="button"
                   onClick={handlePrevSlide}
                   aria-label="Previous service"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-bg text-ink hover:border-moss/50 hover:bg-moss-soft/30 transition-colors cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-bg text-ink hover:border-moss/40 hover:bg-moss-soft/50 hover:text-moss transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -230,7 +277,7 @@ export const LandingPage: React.FC = () => {
                   type="button"
                   onClick={handleNextSlide}
                   aria-label="Next service"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-bg text-ink hover:border-moss/50 hover:bg-moss-soft/30 transition-colors cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-bg text-ink hover:border-moss/40 hover:bg-moss-soft/50 hover:text-moss transition-colors cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -247,14 +294,22 @@ export const LandingPage: React.FC = () => {
                 return (
                   <div
                     key={service.title}
-                    className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start flex flex-col justify-between rounded-2xl border border-line bg-bg p-7 shadow-card transition-shadow duration-300 hover:shadow-md"
+                    className={`relative overflow-hidden w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start flex flex-col justify-between rounded-2xl border border-line bg-bg p-7 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${service.hoverBorder}`}
                   >
+                    <div
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 top-0 h-[3px] ${service.topBar}`}
+                    />
                     <div>
                       <div className="flex items-center justify-between">
-                        <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-moss-soft text-moss">
+                        <div
+                          className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${service.iconStyle}`}
+                        >
                           <Icon className="h-5 w-5" />
                         </div>
-                        <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-muted">
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${service.tagStyle}`}
+                        >
                           {service.tag}
                         </span>
                       </div>
@@ -273,7 +328,9 @@ export const LandingPage: React.FC = () => {
                           key={item}
                           className="flex items-center gap-2 text-xs font-medium text-ink"
                         >
-                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-moss" />
+                          <CheckCircle2
+                            className={`h-3.5 w-3.5 shrink-0 ${service.checkStyle}`}
+                          />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -302,10 +359,13 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* Features */}
-        <section id="features" className="border-t border-line bg-surface/60 py-24">
+        <section
+          id="features"
+          className="border-t border-line bg-moss-soft/20 py-24"
+        >
           <div className="mx-auto max-w-6xl px-6">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-clay">
+              <p className="inline-flex items-center gap-2 rounded-full border border-clay/20 bg-clay-soft/70 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-clay">
                 What Nestora Covers
               </p>
               <h2 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
@@ -319,8 +379,12 @@ export const LandingPage: React.FC = () => {
                 return (
                   <div
                     key={feature.title}
-                    className="rounded-2xl border border-line bg-surface p-7 shadow-card"
+                    className={`relative overflow-hidden rounded-2xl border border-line bg-surface p-7 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${feature.hoverBorder}`}
                   >
+                    <div
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 top-0 h-[3px] ${feature.topBar}`}
+                    />
                     <div
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${feature.accent}`}
                     >
@@ -340,10 +404,10 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* Roles */}
-        <section id="roles" className="border-t border-line py-24">
+        <section id="roles" className="border-t border-line bg-surface py-24">
           <div className="mx-auto max-w-6xl px-6">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-moss">
+              <p className="inline-flex items-center gap-2 rounded-full border border-moss/20 bg-moss-soft/70 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-moss">
                 How Teams Use It
               </p>
               <h2 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
@@ -355,13 +419,15 @@ export const LandingPage: React.FC = () => {
               {WORKFLOW_HIGHLIGHTS.map((role) => (
                 <div
                   key={role.title}
-                  className="rounded-2xl border border-line bg-surface p-7 shadow-card"
+                  className="rounded-2xl border border-line bg-bg p-7 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-moss/35 hover:shadow-md"
                 >
-                  <div className="flex items-center gap-2.5 text-ink">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-moss" />
+                  <div className="flex items-center gap-3 text-ink">
+                    <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-moss-soft text-moss">
+                      <CheckCircle2 className="h-4 w-4" />
+                    </div>
                     <h3 className="font-display text-lg font-bold">{role.title}</h3>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
+                  <p className="mt-3.5 text-sm leading-relaxed text-muted">
                     {role.description}
                   </p>
                 </div>
@@ -371,8 +437,15 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* Contact CTA */}
-        <section id="trust" className="border-t border-line bg-moss text-white py-16">
-          <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 px-6 text-center md:flex-row md:text-left">
+        <section
+          id="trust"
+          className="relative overflow-hidden border-t border-line bg-gradient-to-r from-[#1e3629] to-moss text-white py-16"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-clay/20 blur-3xl"
+          />
+          <div className="relative mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 px-6 text-center md:flex-row md:text-left">
             <div>
               <h2 className="font-display text-2xl font-bold sm:text-3xl">
                 Interested in setting up Nestora for your association?
@@ -383,7 +456,7 @@ export const LandingPage: React.FC = () => {
             </div>
             <Link
               to={FEATURES.CONTACT.FEATURE_PATH}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-moss hover:bg-bg transition-colors"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-moss shadow-sm hover:bg-moss-soft transition-colors"
             >
               Contact Us
               <ArrowRight className="h-4 w-4" />

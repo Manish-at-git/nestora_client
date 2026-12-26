@@ -19,7 +19,7 @@ export const PublicSiteHeader: React.FC = () => {
             <span className="font-display text-xl font-bold tracking-tight text-ink">
               Nestora
             </span>
-            <span className="hidden sm:inline-block ml-2 rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted">
+            <span className="hidden sm:inline-block ml-2 rounded-full border border-moss/20 bg-moss-soft/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-moss">
               Community OS
             </span>
           </div>

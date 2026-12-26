@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useSubmitEnquiryMutation } from "@/features/enquiries/api/enquiriesApi";
 import { PublicSiteHeader } from "./components/PublicSiteHeader";
 import { PublicSiteFooter } from "./components/PublicSiteFooter";
 
@@ -51,15 +52,31 @@ export const ContactPage: React.FC = () => {
   const [topic, setTopic] = useState(INQUIRY_TOPICS[0]);
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitEnquiry, { isLoading: isSubmitting }] = useSubmitEnquiryMutation();
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) {
       toast.error("Please fill in your name, email, and message.");
       return;
     }
-    setSubmitted(true);
-    toast.success("Thank you! Your message has been received.");
+    try {
+      await submitEnquiry({
+        name: name.trim(),
+        email: email.trim(),
+        community_name: community.trim() || undefined,
+        topic,
+        message: message.trim(),
+      }).unwrap();
+      setSubmitted(true);
+      toast.success("Thank you! Your enquiry has been submitted.");
+    } catch (error: any) {
+      toast.error(
+        typeof error?.data === "string"
+          ? error.data
+          : "Unable to submit your enquiry right now. Please try again."
+      );
+    }
   };
 
   const resetForm = () => {
@@ -180,10 +197,11 @@ export const ContactPage: React.FC = () => {
               <div className="pt-1 flex justify-end">
                 <Button
                   type="submit"
-                  className="w-full sm:w-auto rounded-xl bg-moss text-white hover:bg-moss-hover px-8 py-3 text-sm font-semibold cursor-pointer"
+                  disabled={isSubmitting}
+                  className="w-full sm:w-auto rounded-xl bg-moss text-white hover:bg-moss-hover px-8 py-3 text-sm font-semibold cursor-pointer disabled:opacity-60"
                 >
                   <Send className="mr-2 h-4 w-4" />
-                  Send Message
+                  {isSubmitting ? "Sending..." : "Send Message"}
                 </Button>
               </div>
             </form>

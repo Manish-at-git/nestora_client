@@ -7,6 +7,13 @@ import { isSuperAdmin } from "@/lib/utils";
 import { useUpdateUserDetailsMutation } from "../api/profileApi";
 import { UserDetails } from "../types";
 
+const ALLOWED_PROFILE_IMAGE_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+]);
+
 export interface ProfileHeaderCardProps {
   userDetails?: UserDetails;
   associationName?: string;
@@ -35,8 +42,8 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select a valid image file (JPEG, PNG, WEBP, etc.)");
+    if (!ALLOWED_PROFILE_IMAGE_TYPES.has(file.type)) {
+      toast.error("Please select a valid image file (JPEG, PNG, WEBP, or GIF)");
       return;
     }
 

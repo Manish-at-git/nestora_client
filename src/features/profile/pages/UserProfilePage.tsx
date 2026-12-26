@@ -3,7 +3,8 @@ import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { ROLE_CODE } from "@/constants/roleCodes";
 import { Switch } from "@/components/ui/switch";
-import { LoadingSpinner, DeleteModal } from "@/components/common";
+import { LoadingSpinner, DeleteModal, UnitSelectionModal } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import { usePageHeader } from "@/hooks/usePageHeader";
 import {
   useGetProfileDataQuery,
@@ -44,7 +45,12 @@ import {
 import { ROLES_STRING } from "@/lib/staticData";
 
 export const UserProfilePage: React.FC = () => {
-  const { account, profile } = useAuth();
+  const { account, profile, selectUnit } = useAuth();
+  const [showSwitchUnitModal, setShowSwitchUnitModal] = useState(false);
+  const availableUnits = account?.available_units || [];
+  const activeUnit = availableUnits.find(
+    (unit) => unit.user_id === account?.active_user_id
+  );
 
   const roleCode = (account?.role_code || "").trim().toLowerCase();
   const isSuper = isSuperAdmin(roleCode);
@@ -266,6 +272,49 @@ export const UserProfilePage: React.FC = () => {
         roleCode={account?.role_code}
         defaultEmail={account?.email || profile?.email}
       />
+
+      {availableUnits.length > 1 ? (
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">Your units / homes</h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Active:{" "}
+                <span className="font-medium text-slate-700">
+                  {activeUnit
+                    ? [
+                        activeUnit.association_name,
+                        activeUnit.block_name,
+                        activeUnit.unit_number ? `Unit ${activeUnit.unit_number}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : `${availableUnits.length} linked units`}
+                </span>
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowSwitchUnitModal(true)}
+            >
+              Switch Unit / Home
+            </Button>
+          </div>
+          <UnitSelectionModal
+            isOpen={showSwitchUnitModal}
+            units={availableUnits}
+            activeUserId={account?.active_user_id}
+            mandatory={false}
+            onClose={() => setShowSwitchUnitModal(false)}
+            onSelect={async (userId) => {
+              await selectUnit(userId);
+              toast.success("Switched active unit");
+              await refetch();
+            }}
+          />
+        </section>
+      ) : null}
 
       {canSetVisitorGateNotifications ? (
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">

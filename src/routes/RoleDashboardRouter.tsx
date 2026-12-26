@@ -10,6 +10,7 @@ import {
   HomeownerDashboard,
   MemberDashboard,
   SecurityDashboard,
+  StaffDashboard,
   SuperAdminOverview,
   TenantDashboard,
 } from "@/features/dashboards";
@@ -32,6 +33,8 @@ export const RoleDashboardRouter: React.FC = () => {
       return <AccountantDashboard />;
     case ROLE_CODE.SECURITY:
       return <SecurityDashboard />;
+    case ROLE_CODE.STAFF:
+      return <StaffDashboard />;
     case ROLE_CODE.TENANT:
       return <TenantDashboard />;
     case ROLE_CODE.BOARD_MEMBER:
