@@ -6,6 +6,7 @@ import {
   Building,
   Zap,
 } from "lucide-react";
+import { resolveMediaUrl } from "@/lib/cloudUploader";
 import type { BankAccount } from "../types";
 
 export interface ViewBankModalProps {
@@ -195,6 +196,19 @@ export const ViewBankModal: React.FC<ViewBankModalProps> = ({
                 <span className="text-xs font-mono font-bold text-slate-800">
                   {account.upi_id}
                 </span>
+              </div>
+            )}
+
+            {account.qr_code_url && (
+              <div className="sm:col-span-2">
+                <span className="text-[10px] text-slate-400 uppercase font-semibold block mb-1.5">
+                  UPI QR Code
+                </span>
+                <img
+                  src={resolveMediaUrl(account.qr_code_url)}
+                  alt="UPI QR code"
+                  className="w-36 h-36 rounded-xl border border-slate-200 bg-white object-contain p-1.5"
+                />
               </div>
             )}
           </div>

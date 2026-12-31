@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { ModalWrapper } from "@/components/common/ModalWrapper";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,12 +14,15 @@ import {
   ArrowLeft,
   Zap,
   QrCode,
+  Upload,
+  X,
 } from "lucide-react";
 import {
   useCreateBankAccountMutation,
   useUpdateBankAccountMutation,
 } from "../api/bankApi";
 import { useGetAssociationsQuery } from "@/features/associations/api";
+import { resolveMediaUrl, uploadMediaAsset } from "@/lib/cloudUploader";
 import type { BankAccount, BankAccountCreatePayload } from "../types";
 
 export interface BankFormModalProps {
@@ -56,6 +59,33 @@ export const BankFormModal: React.FC<BankFormModalProps> = ({
   const [webhookSecret, setWebhookSecret] = useState("");
   const [upiId, setUpiId] = useState("");
   const [qrCodeUrl, setQrCodeUrl] = useState("");
+  const [isUploadingQr, setIsUploadingQr] = useState(false);
+  const qrInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleQrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file (PNG, JPG, or WEBP).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("QR image must be 5 MB or smaller.");
+      return;
+    }
+    setIsUploadingQr(true);
+    try {
+      const uploaded = await uploadMediaAsset(file);
+      if (!uploaded?.url) throw new Error("Upload did not return a file URL.");
+      setQrCodeUrl(uploaded.url);
+      toast.success("UPI QR image uploaded.");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || err?.message || "Failed to upload QR image.");
+    } finally {
+      setIsUploadingQr(false);
+    }
+  };
 
   const [isDefault, setIsDefault] = useState(false);
   const [status, setStatus] = useState("Active");
@@ -505,16 +535,69 @@ export const BankFormModal: React.FC<BankFormModalProps> = ({
                 </FormField>
 
                 <FormField
-                  label="UPI QR Code URL / Image Link"
-                  helperText="Direct image URL for printed or static QR code"
+                  label="UPI QR Code Image / URL"
+                  helperText="Upload a QR image or paste a direct image URL"
                 >
-                  <Input
-                    type="text"
-                    value={qrCodeUrl}
-                    onChange={(e) => setQrCodeUrl(e.target.value)}
-                    placeholder="e.g. https://storage.example.com/qr/association.png"
-                    disabled={isSaving}
-                  />
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="text"
+                        value={qrCodeUrl}
+                        onChange={(e) => setQrCodeUrl(e.target.value)}
+                        placeholder="https://storage.example.com/qr/association.png"
+                        disabled={isSaving || isUploadingQr}
+                        className="flex-1"
+                      />
+                      <input
+                        ref={qrInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleQrUpload}
+                        disabled={isSaving || isUploadingQr}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        isLoading={isUploadingQr}
+                        disabled={isSaving || isUploadingQr}
+                        onClick={() => qrInputRef.current?.click()}
+                        className="shrink-0"
+                      >
+                        <Upload size={14} className="mr-1.5" />
+                        Upload QR
+                      </Button>
+                    </div>
+                    {qrCodeUrl.trim() && (
+                      <div className="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                        <img
+                          src={resolveMediaUrl(qrCodeUrl.trim())}
+                          alt="UPI QR preview"
+                          className="w-16 h-16 rounded-lg border border-slate-200 bg-white object-contain"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-medium text-slate-700 truncate">
+                            QR image attached
+                          </p>
+                          <p className="text-[11px] text-slate-500 truncate">
+                            {qrCodeUrl.trim()}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={isSaving || isUploadingQr}
+                          onClick={() => setQrCodeUrl("")}
+                          aria-label="Remove QR image"
+                          className="text-slate-400 hover:text-rose-600"
+                        >
+                          <X size={16} />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </FormField>
               </div>
             </div>

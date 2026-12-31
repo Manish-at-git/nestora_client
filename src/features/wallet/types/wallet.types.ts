@@ -66,3 +66,10 @@ export interface VerifyPaymentPayload {
   razorpay_signature: string;
   amount: number;
 }
+
+export interface MaintenanceUpiDetails {
+  amount: string | number;
+  upi_id: string;
+  payee_name: string;
+  qr_code_url?: string | null;
+}

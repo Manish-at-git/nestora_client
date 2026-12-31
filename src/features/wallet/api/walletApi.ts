@@ -10,6 +10,7 @@ import type {
   PayDuesUpiPayload,
   CreateOrderPayload,
   VerifyPaymentPayload,
+  MaintenanceUpiDetails,
 } from "../types";
 
 export const walletApi = baseApi.injectEndpoints({
@@ -35,6 +36,15 @@ export const walletApi = baseApi.injectEndpoints({
         return unwrapApiData<WalletTransaction[]>(response) || [];
       },
       providesTags: [{ type: "Wallet", id: "TRANSACTIONS" }],
+    }),
+
+    getMaintenanceUpiDetails: builder.query<MaintenanceUpiDetails, void>({
+      query: () => ({
+        url: "/wallet/maintenance-upi",
+        method: "GET",
+      }),
+      transformResponse: (response: unknown) =>
+        unwrapApiData<MaintenanceUpiDetails>(response as any),
     }),
 
     setupPin: builder.mutation<{ ok: boolean; message?: string }, SetupPinPayload>({
@@ -128,6 +138,7 @@ export const walletApi = baseApi.injectEndpoints({
 export const {
   useGetWalletQuery,
   useGetTransactionsQuery,
+  useGetMaintenanceUpiDetailsQuery,
   useSetupPinMutation,
   useAddMoneyMutation,
   useSendMoneyMutation,
